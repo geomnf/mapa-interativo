@@ -197,10 +197,24 @@ body.rank-closed .sheet{right:14px}
 .leaflet-tooltip b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:13px}
 
 @media(min-width:901px){
-  .leaflet-control-attribution{margin-right:var(--side-w)!important;transition:margin-right .32s ease}
-  body.rank-closed .leaflet-control-attribution{margin-right:10px!important}
-  .top .brand{flex:0 0 var(--side-w);width:var(--side-w);min-width:var(--side-w);max-width:var(--side-w)}
-  .top .nav{flex:0 0 var(--side-w);width:var(--side-w);justify-content:flex-end}
+  .top .brand{
+    flex:0 0 var(--side-w);
+    width:var(--side-w);
+    min-width:var(--side-w);
+    max-width:var(--side-w);
+  }
+  .top .nav{
+    flex:0 0 var(--side-w);
+    width:var(--side-w);
+    padding:0 6px;
+    gap:2px;
+    justify-content:space-between;
+  }
+  .top .navb{
+    padding:7px 7px;
+    font-size:11px;
+    letter-spacing:-.01em;
+  }
 }
 
 .modal{position:fixed;inset:0;z-index:950;display:grid;place-items:center;background:rgba(10,25,30,.52);padding:16px}
@@ -292,6 +306,7 @@ body.rank-closed .sheet{right:14px}
       <button type="button" id="enterMapBtn" class="intro-cta">Acesse o mapa</button>
       <div class="intro-secondary">
         <button type="button" id="introAboutBtn">Sobre o projeto</button>
+        <a href="./metodologia.html">Nota metodológica</a>
         <a href="./repositorio.html">Repositório de dados</a>
       </div>
     </div>
@@ -321,6 +336,7 @@ body.rank-closed .sheet{right:14px}
   </div>
   <nav class="nav" aria-label="Projeto">
     <button class="navb" id="aboutBtn">ⓘ Sobre o projeto</button>
+    <a class="navb" href="./metodologia.html">📄 Metodologia</a>
     <a class="navb" href="./repositorio.html">⇩ Repositório de dados</a>
   </nav>
 </header>
