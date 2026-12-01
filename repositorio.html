@@ -1,138 +1,921 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f3f6f5" id="metaTheme">
-<title>Repositório de dados · Observatório de Vulnerabilidade Socioambiental</title>
+<meta name="theme-color" content="#eef1f6" id="metaTheme">
+<title>Repositório de dados | Vulnerabilidade Socioambiental</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+
 <style>
-:root{--bg:#08171d;--panel:rgba(9,26,33,.9);--raise:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--ink:#e9f2f0;--mute:#8aa4a6;--tide:#56d3c2;--soft:#c4d5d4;--onTide:#05221f;--seg:#17414a}
-[data-theme=light]{--bg:#f3f6f5;--panel:rgba(255,255,255,.92);--raise:rgba(16,52,60,.05);--line:rgba(16,52,60,.13);--ink:#16323a;--mute:#5a767c;--tide:#0f8f82;--soft:#33555c;--onTide:#fff;--seg:#d9eeea}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Figtree",sans-serif}
-a{color:inherit}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-:focus-visible{outline:2px solid var(--tide);outline-offset:2px}
-
-.top{position:sticky;top:0;z-index:10;display:flex;align-items:stretch;min-height:64px;background:var(--panel);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.top>*{display:flex;align-items:center}
-.top>*+*{border-left:1px solid var(--line)}
-.brand{flex:1;padding:8px 20px;font:800 15px/1.2 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
-.navb{padding:0 18px;font-size:13px;font-weight:600;text-decoration:none;background:none}
-.navb:hover{background:var(--raise)}
-
-main{max-width:860px;margin:0 auto;padding:48px 20px 72px}
-h1{font:800 clamp(28px,5vw,40px)/1.1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;margin:0 0 12px}
-.lead{margin:0 0 40px;color:var(--soft);max-width:60ch}
-h2{font:700 18px/1.2 "Bricolage Grotesque",sans-serif;margin:36px 0 4px}
-.sub{margin:0 0 8px;color:var(--mute);font-size:13px}
-
-.file{display:grid;grid-template-columns:120px 1fr auto;gap:4px 20px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
-.file:last-of-type{border-bottom:1px solid var(--line)}
-.ext{grid-row:1/3;font:800 30px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;color:var(--tide)}
-.name{font-weight:700;word-break:break-all}
-.desc{grid-column:2;margin:0;color:var(--soft);font-size:14px}
-.size{grid-row:1/3;grid-column:3;display:flex;align-items:center;gap:14px;color:var(--mute);font-size:13px;white-space:nowrap}
-.dl{display:inline-block;padding:9px 18px;border-radius:10px;background:var(--tide);color:var(--onTide);font-weight:700;font-size:14px;text-decoration:none}
-.dl:hover{filter:brightness(1.08)}
-.dl.alt{background:var(--raise);color:var(--ink);border:1px solid var(--line)}
-.dl.alt:hover{background:var(--seg)}
-.note{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);font-size:13px}
-.note dl{display:grid;grid-template-columns:130px 1fr;gap:6px 16px;margin:0}
-.note dt{color:var(--mute)}.note dd{margin:0;color:var(--soft)}
-.ph{background:var(--raise);border-radius:6px;padding:0 5px}
-
-@media(max-width:640px){
-  .file{grid-template-columns:1fr;gap:6px}
-  .ext{grid-row:auto}
-  .size{grid-row:auto;grid-column:1;margin-top:6px}
-  .brand{font-size:13px}
-  .top{flex-wrap:wrap}
+:root{
+  --bg:#eef1f6;
+  --panel:#fff;
+  --raise:#f3f5fa;
+  --line:#dde2ec;
+  --ink:#101a3a;
+  --mute:#5b6785;
+  --soft:#2e3a5e;
+  --ac:#3548e6;
+  --ac-soft:rgba(53,72,230,.1);
+  --onac:#fff;
+  --rail:#101a3a;
+  --warn:#b57914;
+  --warn-soft:rgba(227,176,75,.18);
+  --shadow:0 12px 32px rgba(16,26,58,.1);
+  --rail-w:76px;
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+[data-theme=dark]{
+  --bg:#0b1022;
+  --panel:#121a33;
+  --raise:#19223f;
+  --line:#263052;
+  --ink:#e8ecf8;
+  --mute:#8d99bb;
+  --soft:#c3cbe6;
+  --ac:#8ea0ff;
+  --ac-soft:rgba(142,160,255,.14);
+  --onac:#0b1022;
+  --rail:#070b18;
+  --warn:#e3b04b;
+  --warn-soft:rgba(227,176,75,.14);
+  --shadow:0 12px 32px rgba(0,0,0,.4);
+}
+
+*{box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{
+  margin:0;
+  display:grid;
+  grid-template-columns:var(--rail-w) minmax(0,1fr);
+  background:var(--bg);
+  color:var(--ink);
+  font:16px/1.7 "Atkinson Hyperlegible",system-ui,sans-serif;
+}
+
+a{
+  color:var(--ac);
+  text-decoration:none;
+}
+
+a:hover{
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+
+button{
+  font:inherit;
+  color:inherit;
+  cursor:pointer;
+  border:0;
+  background:none;
+}
+
+:focus-visible{
+  outline:2px solid var(--ac);
+  outline-offset:2px;
+}
+
+.ic{
+  width:22px;
+  height:22px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  flex:none;
+}
+
+/* TRILHO LATERAL */
+
+.rail{
+  position:sticky;
+  top:0;
+  height:100vh;
+  background:var(--rail);
+  color:#aeb8dc;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:14px 0;
+  gap:4px;
+  z-index:60;
+}
+
+.logo{
+  width:40px;
+  height:40px;
+  margin-bottom:14px;
+}
+
+.rb{
+  width:64px;
+  padding:9px 0 7px;
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  font-size:11px;
+  color:inherit;
+  text-decoration:none!important;
+  transition:background .18s,color .18s;
+}
+
+.rb:hover{
+  background:rgba(255,255,255,.09);
+  color:#fff;
+}
+
+.rb.on{
+  background:var(--ac);
+  color:var(--onac);
+}
+
+.rail .sp{flex:1}
+
+/* CABEÇALHO */
+
+.hero{
+  position:relative;
+  background:#0c1330;
+  color:#eef1fb;
+  padding:clamp(28px,5vw,64px) clamp(20px,4vw,56px) 38px;
+  overflow:hidden;
+}
+
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='18'%3E%3Cpath d='M0 9q14-12 28 0t28 0' fill='none' stroke='%238ea0ff' stroke-opacity='.16' stroke-width='1.2'/%3E%3C/svg%3E");
+  -webkit-mask-image:radial-gradient(ellipse at 90% 0%,#000,transparent 70%);
+  mask-image:radial-gradient(ellipse at 90% 0%,#000,transparent 70%);
+}
+
+.hero>*{
+  position:relative;
+  max-width:1120px;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+.kick{
+  margin:0 0 10px;
+  font-size:13.5px;
+  color:#aab4d8;
+}
+
+.hero h1{
+  font:700 clamp(28px,3.8vw,46px)/1.1 "Atkinson Hyperlegible",system-ui,sans-serif;
+  letter-spacing:-.015em;
+}
+
+.hero .sub{
+  margin:12px 0 0;
+  font-size:17px;
+  color:#c9d1ee;
+  max-width:65ch;
+}
+
+.meta{
+  margin-top:26px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+
+.meta div{
+  padding:12px 15px;
+  border-radius:12px;
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);
+  font-size:14px;
+  min-width:0;
+}
+
+.meta strong{
+  display:block;
+  font-weight:400;
+  font-size:12.5px;
+  color:#9aa6cd;
+  margin-bottom:2px;
+}
+
+.meta a{color:#b9c4ff}
+
+/* CONTEÚDO */
+
+.layout{
+  max-width:1120px;
+  width:100%;
+  margin:0 auto;
+  padding:34px clamp(16px,3vw,28px) 70px;
+}
+
+.doc{
+  min-width:0;
+  max-width:900px;
+  margin:0 auto;
+}
+
+.doc h2{
+  font:700 23px/1.2 Syne,sans-serif;
+  letter-spacing:-.015em;
+  margin:38px 0 8px;
+}
+
+.doc h2:first-of-type{margin-top:30px}
+
+.section-intro{
+  margin:0 0 16px;
+  color:var(--mute);
+  font-size:14.5px;
+}
+
+.callout{
+  margin:0 0 24px;
+  padding:16px 20px;
+  border-radius:14px;
+  border-left:4px solid var(--ac);
+  background:var(--ac-soft);
+  font-size:15px;
+  color:var(--soft);
+}
+
+.callout strong{color:var(--ink)}
+
+/* ARQUIVOS */
+
+.file-list{
+  border-top:1px solid var(--line);
+}
+
+.file{
+  display:grid;
+  grid-template-columns:100px minmax(0,1fr) auto;
+  gap:6px 20px;
+  align-items:center;
+  padding:22px 18px;
+  border-bottom:1px solid var(--line);
+  background:transparent;
+  transition:background .18s;
+}
+
+.file:hover{
+  background:var(--ac-soft);
+}
+
+.ext{
+  grid-row:1/3;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:76px;
+  height:76px;
+  border-radius:15px;
+  background:var(--ac-soft);
+  color:var(--ac);
+  font:800 19px/1 Syne,sans-serif;
+  letter-spacing:-.04em;
+}
+
+.file-info{min-width:0}
+
+.name{
+  display:block;
+  font:700 16px/1.4 Syne,sans-serif;
+  color:var(--ink);
+  overflow-wrap:anywhere;
+}
+
+.desc{
+  margin:5px 0 0;
+  color:var(--soft);
+  font-size:14px;
+  line-height:1.55;
+}
+
+.file-actions{
+  grid-row:1/3;
+  grid-column:3;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:9px;
+  flex-wrap:wrap;
+}
+
+.size{
+  display:block;
+  width:100%;
+  text-align:right;
+  color:var(--mute);
+  font-size:12px;
+  margin-bottom:3px;
+}
+
+.dl{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  padding:9px 16px;
+  border-radius:10px;
+  background:var(--ac);
+  color:var(--onac);
+  font-weight:700;
+  font-size:13.5px;
+  text-decoration:none!important;
+  white-space:nowrap;
+  transition:filter .18s,transform .18s;
+}
+
+.dl:hover{
+  filter:brightness(1.12);
+  transform:translateY(-1px);
+}
+
+.dl.alt{
+  background:var(--raise);
+  color:var(--ink);
+  border:1px solid var(--line);
+}
+
+.dl.alt:hover{
+  background:var(--ac-soft);
+  filter:none;
+}
+
+.dl .ic{
+  width:17px;
+  height:17px;
+}
+
+/* DOCUMENTAÇÃO E INFORMAÇÕES */
+
+.note{
+  margin-top:38px;
+  padding:22px 24px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--panel);
+}
+
+.note h3{
+  font:700 16px Syne,sans-serif;
+  margin:0 0 15px;
+}
+
+.note dl{
+  display:grid;
+  grid-template-columns:160px 1fr;
+  gap:10px 18px;
+  margin:0;
+  font-size:14px;
+}
+
+.note dt{
+  color:var(--mute);
+  font-weight:700;
+}
+
+.note dd{
+  margin:0;
+  color:var(--soft);
+}
+
+.ph{
+  background:var(--warn-soft);
+  color:var(--ink);
+  padding:1px 6px;
+  border-radius:5px;
+  font-size:13.5px;
+}
+
+/* RODAPÉ */
+
+.footer{
+  max-width:1120px;
+  margin:0 auto;
+  padding:18px 28px 28px;
+  border-top:1px solid var(--line);
+  color:var(--mute);
+  font-size:12.5px;
+  text-align:center;
+}
+
+/* RESPONSIVIDADE */
+
+@media(max-width:760px){
+
+  body{
+    grid-template-columns:1fr;
+    padding-bottom:62px;
+  }
+
+  .rail{
+    position:fixed;
+    top:auto;
+    bottom:0;
+    left:0;
+    right:0;
+    height:62px;
+    flex-direction:row;
+    justify-content:center;
+    padding:0 6px;
+    gap:2px;
+  }
+
+  .logo,.rail .sp{display:none}
+
+  .rb{
+    width:70px;
+    padding:8px 0 5px;
+    font-size:10px;
+  }
+
+  .meta{grid-template-columns:1fr}
+
+  .file{
+    grid-template-columns:64px minmax(0,1fr);
+    gap:10px 14px;
+    padding:18px 10px;
+  }
+
+  .ext{
+    grid-row:1;
+    width:60px;
+    height:60px;
+    font-size:16px;
+  }
+
+  .file-info{
+    grid-column:2;
+  }
+
+  .file-actions{
+    grid-column:1/-1;
+    grid-row:auto;
+    justify-content:flex-start;
+    padding-left:74px;
+    margin-top:4px;
+  }
+
+  .size{
+    width:auto;
+    text-align:left;
+    margin:0 5px 0 0;
+  }
+
+  .note{padding:18px}
+
+  .note dl{
+    grid-template-columns:1fr;
+    gap:3px;
+  }
+
+  .note dd{margin-bottom:12px}
+
+  .footer{padding-bottom:24px}
+}
+
+@media(max-width:420px){
+  .file-actions{
+    padding-left:0;
+    flex-wrap:wrap;
+  }
+
+  .dl{padding:9px 13px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *{
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+}
 </style>
 </head>
+
 <body>
-<header class="top">
-  <div class="brand">Observatório de Vulnerabilidade Socioambiental</div>
-  <button class="navb" id="themeBtn" aria-label="Alternar tema claro ou escuro">☾ Tema</button>
-  <a class="navb" href="./index.html">Voltar ao mapa</a>
-</header>
 
-<main>
-  <h1>Repositório de dados</h1>
-  <p class="lead">Os arquivos originais usados no observatório, para baixar e reutilizar. A base está em três formatos; o dicionário descreve os campos.</p>
+<!-- ÍCONES -->
 
-  <h2>Base consolidada</h2>
-  <p class="sub">Mesmos dados em formatos diferentes. Escolha o que se encaixa na sua ferramenta.</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
 
-  <div class="file">
-    <div class="ext">.gpkg</div>
-    <div class="name">Consolidado.gpkg</div>
-    <p class="desc">Camada geográfica em GeoPackage, com geometria e atributos. Abre direto no QGIS e no ArcGIS.</p>
-    <div class="size"><span data-size="./dados/Consolidado.gpkg">—</span><a class="dl" href="./dados/Consolidado.gpkg" download>Baixar</a></div>
-  </div>
+<symbol id="i-map" viewBox="0 0 24 24">
+<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/>
+</symbol>
 
-  <div class="file">
-    <div class="ext">.csv</div>
-    <div class="name">Consolidado.csv</div>
-    <p class="desc">Tabela em texto delimitado, para planilhas e análise estatística.</p>
-    <div class="size"><span data-size="./dados/Consolidado.csv">—</span><a class="dl" href="./dados/Consolidado.csv" download>Baixar</a></div>
-  </div>
+<symbol id="i-dl" viewBox="0 0 24 24">
+<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>
+</symbol>
 
-  <div class="file">
-    <div class="ext">.geojson</div>
-    <div class="name">ConsolidadoV5.geojson</div>
-    <p class="desc">Camada geográfica em GeoJSON, para WebGIS e aplicações web.</p>
-    <div class="size"><span data-size="./dados/ConsolidadoV5.geojson">—</span><a class="dl" href="./dados/ConsolidadoV5.geojson" download>Baixar</a></div>
-  </div>
+<symbol id="i-tema" viewBox="0 0 24 24">
+<circle cx="12" cy="12" r="8"/>
+<path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>
+</symbol>
 
-  <h2>Documentação</h2>
-  <p class="sub">Leia antes de usar a base.</p>
+<symbol id="i-doc" viewBox="0 0 24 24">
+<path d="M7 3h8l4 4v14H7zM15 3v4h4M10 12h6M10 16h6"/>
+</symbol>
 
-  <div class="file">
-    <div class="ext">.pdf</div>
-    <div class="name">PNUI_Mapeamento_Dicionario.pdf</div>
-    <p class="desc">Dicionário de dados: descreve cada campo da base e o significado de seus códigos.</p>
-    <div class="size"><span data-size="./dados/PNUI_Mapeamento_Dicionario.pdf">—</span>
-      <a class="dl alt" href="./dados/PNUI_Mapeamento_Dicionario.pdf" target="_blank" rel="noopener">Abrir</a>
-      <a class="dl" href="./dados/PNUI_Mapeamento_Dicionario.pdf" download>Baixar</a></div>
-  </div>
+<symbol id="i-open" viewBox="0 0 24 24">
+<path d="M14 4h6v6M20 4l-9 9M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+</symbol>
 
-  <div class="note">
-    <dl>
-      <dt>Licença de uso</dt><dd><span class="ph">[informar a licença]</span></dd>
-      <dt>Como citar</dt><dd><span class="ph">[informar a citação recomendada]</span></dd>
-      <dt>Dúvidas e correções</dt><dd><span class="ph">[e-mail de contato]</span></dd>
-    </dl>
-  </div>
-</main>
+</defs>
+</svg>
+
+<!-- NAVEGAÇÃO LATERAL -->
+
+<nav class="rail" aria-label="Navegação">
+
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+    <rect width="32" height="32" rx="9" fill="var(--ac)"/>
+    <path d="M6 12q5-5 10 0t10 0M6 18q5-5 10 0t10 0M6 24q5-5 10 0t10 0"
+    fill="none" stroke="var(--onac)" stroke-width="2" stroke-linecap="round"/>
+  </svg>
+
+  <a class="rb" href="./index.html" title="Voltar ao mapa">
+    <svg class="ic"><use href="#i-map"/></svg>
+    <span>Mapa</span>
+  </a>
+
+  <a class="rb" href="./metodologia.html" title="Nota metodológica">
+    <svg class="ic"><use href="#i-doc"/></svg>
+    <span>Método</span>
+  </a>
+
+  <a class="rb on" href="./repositorio.html" title="Repositório de dados" aria-current="page">
+    <svg class="ic"><use href="#i-dl"/></svg>
+    <span>Dados</span>
+  </a>
+
+  <span class="sp"></span>
+
+  <button type="button" class="rb" id="themeBtn"
+  title="Tema claro / escuro" aria-label="Alternar tema">
+    <svg class="ic"><use href="#i-tema"/></svg>
+    <span>Tema</span>
+  </button>
+
+</nav>
+
+<!-- CONTEÚDO PRINCIPAL -->
+
+<div>
+
+  <!-- CABEÇALHO -->
+
+  <header class="hero">
+
+    <p class="kick">Documentação Técnica · Base ConsolidadaV5</p>
+
+    <h1>Repositório de dados</h1>
+
+    <p class="sub">
+      Conjuntos de dados georreferenciados, tabelas e documentação técnica
+      do Observatório de Vulnerabilidade Socioambiental em Núcleos Urbanos Informais.
+    </p>
+
+    <div class="meta">
+
+      <div>
+        <strong>Base geográfica principal</strong>
+        ConsolidadoV5
+      </div>
+
+      <div>
+        <strong>Formatos disponibilizados</strong>
+        GeoPackage · CSV · GeoJSON
+      </div>
+
+      <div>
+        <strong>Aplicação de visualização</strong>
+        <a href="./index.html">WebGIS de Vulnerabilidade Socioambiental</a>
+      </div>
+
+      <div>
+        <strong>Documentação complementar</strong>
+        <a href="./metodologia.html">Nota técnico-metodológica</a>
+      </div>
+
+    </div>
+
+  </header>
+
+  <!-- ÁREA DE ARQUIVOS -->
+
+  <main class="layout">
+
+    <div class="doc">
+
+      <div class="callout">
+        <strong>Sobre os dados.</strong>
+        Este repositório disponibiliza os arquivos utilizados na estruturação
+        do observatório, permitindo o acesso, a consulta, a análise e o
+        reaproveitamento das informações em diferentes ambientes de
+        geoprocessamento, planilhas eletrônicas e aplicações web.
+        Os arquivos representam diferentes formatos de disponibilização
+        da base consolidada.
+      </div>
+
+      <!-- BASE CONSOLIDADA -->
+
+      <h2>1. Base consolidada</h2>
+
+      <p class="section-intro">
+        Os mesmos dados georreferenciados são disponibilizados em três formatos.
+        Selecione aquele mais adequado à sua finalidade de uso.
+      </p>
+
+      <div class="file-list">
+
+        <!-- GEOPACKAGE -->
+
+        <article class="file">
+
+          <div class="ext">.GPKG</div>
+
+          <div class="file-info">
+            <span class="name">Consolidado.gpkg</span>
+            <p class="desc">
+              Base geográfica em formato GeoPackage, contendo as geometrias
+              dos Núcleos Urbanos Informais (NUI) e seus respectivos atributos.
+              Compatível com QGIS, ArcGIS e outros softwares de geoprocessamento.
+            </p>
+          </div>
+
+          <div class="file-actions">
+            <span class="size" data-size="./dados/Consolidado.gpkg">Tamanho: —</span>
+            <a class="dl" href="./dados/Consolidado.gpkg" download>
+              <svg class="ic"><use href="#i-dl"/></svg>
+              Baixar
+            </a>
+          </div>
+
+        </article>
+
+        <!-- CSV -->
+
+        <article class="file">
+
+          <div class="ext">.CSV</div>
+
+          <div class="file-info">
+            <span class="name">Consolidado.csv</span>
+            <p class="desc">
+              Tabela de atributos em formato CSV, destinada à consulta,
+              manipulação e análise estatística dos indicadores em planilhas
+              eletrônicas e softwares de análise de dados.
+            </p>
+          </div>
+
+          <div class="file-actions">
+            <span class="size" data-size="./dados/Consolidado.csv">Tamanho: —</span>
+            <a class="dl" href="./dados/Consolidado.csv" download>
+              <svg class="ic"><use href="#i-dl"/></svg>
+              Baixar
+            </a>
+          </div>
+
+        </article>
+
+        <!-- GEOJSON -->
+
+        <article class="file">
+
+          <div class="ext">.GEOJSON</div>
+
+          <div class="file-info">
+            <span class="name">ConsolidadoV5.geojson</span>
+            <p class="desc">
+              Base geográfica em formato GeoJSON, reunindo as geometrias
+              e os atributos utilizados pelo WebGIS. Indicada para aplicações
+              cartográficas na web, integração de sistemas e análise espacial.
+            </p>
+          </div>
+
+          <div class="file-actions">
+            <span class="size" data-size="./dados/ConsolidadoV5.geojson">Tamanho: —</span>
+            <a class="dl" href="./dados/ConsolidadoV5.geojson" download>
+              <svg class="ic"><use href="#i-dl"/></svg>
+              Baixar
+            </a>
+          </div>
+
+        </article>
+
+      </div>
+
+      <!-- DOCUMENTAÇÃO -->
+
+      <h2>2. Documentação técnica</h2>
+
+      <p class="section-intro">
+        Material complementar para compreensão da estrutura,
+        dos atributos e dos códigos utilizados na base.
+      </p>
+
+      <div class="file-list">
+
+        <article class="file">
+
+          <div class="ext">.PDF</div>
+
+          <div class="file-info">
+            <span class="name">PNUI_Mapeamento_Dicionario.pdf</span>
+            <p class="desc">
+              Dicionário de dados com a descrição dos campos, variáveis,
+              atributos e códigos utilizados na base de mapeamento dos
+              Núcleos Urbanos Informais.
+            </p>
+          </div>
+
+          <div class="file-actions">
+            <span class="size" data-size="./dados/PNUI_Mapeamento_Dicionario.pdf">Tamanho: —</span>
+
+            <a class="dl alt"
+            href="./dados/PNUI_Mapeamento_Dicionario.pdf"
+            target="_blank" rel="noopener">
+              <svg class="ic"><use href="#i-open"/></svg>
+              Abrir
+            </a>
+
+            <a class="dl"
+            href="./dados/PNUI_Mapeamento_Dicionario.pdf"
+            download>
+              <svg class="ic"><use href="#i-dl"/></svg>
+              Baixar
+            </a>
+          </div>
+
+        </article>
+
+      </div>
+
+      <!-- INFORMAÇÕES DE USO -->
+
+      <h2>3. Informações de uso e referência</h2>
+
+      <p class="section-intro">
+        Informações institucionais e orientações para utilização e
+        referenciamento dos dados disponibilizados.
+      </p>
+
+      <div class="note">
+
+        <h3>Identificação e governança dos dados</h3>
+
+        <dl>
+
+          <dt>Projeto</dt>
+          <dd>
+            Observatório de Vulnerabilidade Socioambiental em Núcleos Urbanos Informais.
+          </dd>
+
+          <dt>Instituição</dt>
+          <dd>
+            Fundação Joaquim Nabuco (Fundaj).
+          </dd>
+
+          <dt>Versão da base</dt>
+          <dd>
+            ConsolidadoV5.
+          </dd>
+
+          <dt>Licença de uso</dt>
+          <dd>
+            <span class="ph">[Informar a licença de uso]</span>
+          </dd>
+
+          <dt>Como citar</dt>
+          <dd>
+            <span class="ph">[Informar a referência bibliográfica recomendada]</span>
+          </dd>
+
+          <dt>Dúvidas e correções</dt>
+          <dd>
+            <span class="ph">[Informar e-mail institucional de contato]</span>
+          </dd>
+
+        </dl>
+
+      </div>
+
+      <div class="callout" style="margin-top:24px">
+        <strong>Nota metodológica.</strong>
+        Recomenda-se consultar a
+        <a href="./metodologia.html">Nota técnico-metodológica</a>
+        antes de utilizar os dados, especialmente para compreender as
+        diferenças entre valores médios, percentuais de exposição e
+        áreas de interseção espacial.
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- RODAPÉ -->
+
+  <footer class="footer">
+    Observatório de Vulnerabilidade Socioambiental em Núcleos Urbanos Informais
+    · Fundação Joaquim Nabuco
+  </footer>
+
+</div>
+
+<!-- JAVASCRIPT -->
 
 <script>
 "use strict";
-let theme="light";
-try{theme=localStorage.getItem("ovs-theme")||"light"}catch(e){}
+
+const $ = id => document.getElementById(id);
+
+/* TEMA CLARO / ESCURO */
+
+let theme = "light";
+
+try{
+  theme = localStorage.getItem("ovs-theme") || "light";
+}catch(e){}
+
 function applyTheme(t){
-  theme=t;document.documentElement.dataset.theme=t;
-  try{localStorage.setItem("ovs-theme",t)}catch(e){}
-  document.getElementById("metaTheme").content=t==="light"?"#f3f6f5":"#08171d";
-  document.getElementById("themeBtn").textContent=t==="light"?"☾ Tema escuro":"☀ Tema claro";
+
+  theme = t;
+
+  document.documentElement.dataset.theme = t;
+
+  try{
+    localStorage.setItem("ovs-theme",t);
+  }catch(e){}
+
+  $("metaTheme").content =
+    t === "light" ? "#eef1f6" : "#0b1022";
 }
-document.getElementById("themeBtn").onclick=()=>applyTheme(theme==="light"?"dark":"light");
+
+$("themeBtn").onclick = () =>
+  applyTheme(theme === "light" ? "dark" : "light");
+
 applyTheme(theme);
 
-/* tamanho de cada arquivo (quando o servidor informa) */
-const fmtSize=b=>b>=1048576?(b/1048576).toFixed(1).replace(".",",")+" MB":Math.max(1,Math.round(b/1024))+" KB";
-document.querySelectorAll("[data-size]").forEach(async el=>{
+
+/* IDENTIFICAÇÃO AUTOMÁTICA DO TAMANHO DOS ARQUIVOS */
+
+const fmtSize = b => {
+
+  if(b >= 1073741824){
+    return (b/1073741824).toFixed(2).replace(".",",")+" GB";
+  }
+
+  if(b >= 1048576){
+    return (b/1048576).toFixed(1).replace(".",",")+" MB";
+  }
+
+  return Math.max(1,Math.round(b/1024))+" KB";
+};
+
+document.querySelectorAll("[data-size]").forEach(async el => {
+
   try{
-    const r=await fetch(el.dataset.size,{method:"HEAD"});
-    const n=+r.headers.get("content-length");
-    if(r.ok&&n)el.textContent=fmtSize(n);
-  }catch(e){}
+
+    const response = await fetch(el.dataset.size,{
+      method:"HEAD"
+    });
+
+    const size = Number(response.headers.get("content-length"));
+
+    if(response.ok && size){
+
+      el.textContent = "Tamanho: "+fmtSize(size);
+
+    }else{
+
+      el.textContent = "Tamanho não informado";
+
+    }
+
+  }catch(e){
+
+    el.textContent = "Tamanho não informado";
+
+  }
+
 });
+
 </script>
+
 </body>
 </html>
