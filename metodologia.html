@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef4f2" id="metaTheme">
+<title>Nota Técnico-Metodológica | Observatório de Vulnerabilidade Socioambiental</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07151b; --surface:#0c2028; --raise:rgba(255,255,255,.055); --line:rgba(255,255,255,.11);
+  --ink:#ebf3f1; --soft:#c0d5d6; --mute:#8ca6a8; --tide:#4fd1c0; --tide-soft:rgba(79,209,192,.15);
+  --warn:#e3b04b; --warn-soft:rgba(227,176,75,.14); --onTide:#04201d; --shadow:0 16px 40px rgba(0,0,0,.35);
+}
+[data-theme=light]{
+  --bg:#eef4f2; --surface:#ffffff; --raise:rgba(16,52,60,.048); --line:rgba(16,52,60,.12);
+  --ink:#143038; --soft:#31535a; --mute:#58747a; --tide:#0d8a7d; --tide-soft:rgba(13,138,125,.12);
+  --warn:#b57914; --warn-soft:rgba(227,176,75,.16); --onTide:#ffffff; --shadow:0 12px 32px rgba(20,62,72,.10);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.68 "Figtree",sans-serif;
+}
+a{color:var(--tide);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+h1,h2,h3,h4{font-family:"Bricolage Grotesque",sans-serif;margin:0;line-height:1.2}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--tide);outline-offset:2px}
+
+/* Barra superior */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:color-mix(in srgb,var(--surface) 92%,transparent);
+  backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);
+  border-bottom:1px solid var(--line);
+}
+.topbar-in{
+  max-width:1160px;margin:0 auto;padding:12px 20px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none!important}
+.brand-badge{
+  width:36px;height:36px;border-radius:10px;background:var(--tide-soft);border:1px solid var(--line);
+  display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:13px;color:var(--tide);flex:none;
+}
+.brand b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.02em}
+.brand small{display:block;font-size:11.5px;color:var(--mute)}
+.nav-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.nav-btn{
+  padding:7px 12px;border-radius:10px;font-size:12.5px;font-weight:600;color:var(--ink);
+  border:1px solid transparent;transition:.16s;text-decoration:none!important;
+}
+.nav-btn:hover{background:var(--raise)}
+.nav-btn.primary{background:var(--tide);color:var(--onTide);font-weight:700}
+.nav-btn.primary:hover{filter:brightness(1.06)}
+
+/* Layout principal com sumário lateral */
+.layout{
+  max-width:1160px;margin:0 auto;padding:28px 20px 64px;
+  display:grid;grid-template-columns:252px minmax(0,1fr);gap:30px;align-items:start;
+}
+.toc{
+  position:sticky;top:78px;background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;padding:16px;box-shadow:var(--shadow);max-height:calc(100vh - 98px);overflow:auto;
+}
+.toc h4{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);margin-bottom:10px;font-family:"Figtree",sans-serif}
+.toc ol{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.toc a{display:block;padding:5px 8px;border-radius:8px;font-size:12.5px;color:var(--soft);text-decoration:none;transition:.15s}
+.toc a:hover{background:var(--raise);color:var(--ink)}
+
+/* Documento */
+.doc{
+  background:var(--surface);border:1px solid var(--line);border-radius:22px;
+  padding:36px 42px;box-shadow:var(--shadow);
+}
+.doc-kicker{
+  display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.1em;color:var(--tide);background:var(--tide-soft);
+  padding:4px 10px;border-radius:999px;margin-bottom:10px;
+}
+.doc-title{font-size:30px;font-weight:800;letter-spacing:-.025em}
+.doc-sub{margin:8px 0 0;font-size:15.5px;color:var(--soft);font-weight:500}
+
+.meta-box{
+  margin:22px 0;padding:16px 20px;border-radius:14px;background:var(--raise);
+  border:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px;font-size:13px;
+}
+.meta-box div strong{color:var(--mute);font-weight:600;display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+
+.callout{
+  margin:18px 0;padding:16px 20px;border-radius:14px;
+  border-left:4px solid var(--tide);background:var(--tide-soft);font-size:14px;
+}
+.callout.warn{border-left-color:var(--warn);background:var(--warn-soft)}
+.callout strong{color:var(--ink)}
+
+.doc h2{
+  font-size:20.5px;font-weight:800;letter-spacing:-.02em;
+  margin:34px 0 12px;padding-top:22px;border-top:1px solid var(--line);
+}
+.doc h3{font-size:16px;font-weight:700;margin:20px 0 8px;color:var(--ink)}
+.doc p{margin:0 0 14px;color:var(--soft)}
+.doc ul,.doc ol{margin:0 0 16px;padding-left:20px;color:var(--soft)}
+.doc li{margin-bottom:6px}
+.doc code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;
+  background:var(--raise);border:1px solid var(--line);padding:1px 6px;border-radius:6px;color:var(--ink);
+}
+
+/* Tabelas */
+.tbl-wrap{overflow-x:auto;margin:16px 0 22px;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left}
+th,td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--raise);font-weight:700;color:var(--ink);font-size:12px}
+tr:last-child td{border-bottom:0}
+td{color:var(--soft)}
+
+.cite-box{
+  padding:16px 18px;border-radius:14px;background:var(--raise);border:1px solid var(--line);
+  font-size:13.5px;color:var(--ink);margin:12px 0 18px;
+}
+.ph{background:var(--warn-soft);color:var(--ink);padding:1px 6px;border-radius:5px;font-size:12.5px}
+
+@media(max-width:920px){
+  .layout{grid-template-columns:1fr;gap:18px;padding:18px 14px 48px}
+  .toc{position:static;max-height:none}
+  .doc{padding:24px 20px}
+  .doc-title{font-size:24px}
+  .meta-box{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <a href="./index.html" class="brand">
+      <div class="brand-badge" aria-hidden="true">OVS</div>
+      <div>
+        <b>Observatório de Vulnerabilidade Socioambiental</b>
+        <small>Nota técnico-metodológica · WebGIS e conjunto de dados</small>
+      </div>
+    </a>
+    <nav class="nav-links" aria-label="Navegação">
+      <a href="./index.html" class="nav-btn primary">← Voltar ao mapa</a>
+      <a href="./repositorio.html" class="nav-btn">⇩ Repositório de dados</a>
+      <button type="button" id="themeBtn" class="nav-btn" aria-label="Alternar tema">☾ Tema</button>
+    </nav>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="toc" aria-label="Sumário">
+    <h4>Nesta nota</h4>
+    <ol>
+      <li><a href="#sec1">1. Finalidade e escopo</a></li>
+      <li><a href="#sec2">2. Síntese quantitativa e eixos</a></li>
+      <li><a href="#sec3">3. Estrutura dos indicadores e temas</a></li>
+      <li><a href="#sec4">4. Fontes e integração territorial</a></li>
+      <li><a href="#sec5">5. Medidas, escalas e classificação</a></li>
+      <li><a href="#sec6">6. Controle de qualidade e lacunas</a></li>
+      <li><a href="#sec7">7. Ética, privacidade e governança</a></li>
+      <li><a href="#sec8">8. Reprodutibilidade e artefatos</a></li>
+      <li><a href="#sec9">9. Limitações e uso recomendado</a></li>
+      <li><a href="#sec10">10. Equipe, citação e referências</a></li>
+    </ol>
+  </aside>
+
+  <main class="doc">
+    <span class="doc-kicker">Documentação Técnica · ConsolidadoV5</span>
+    <h1 class="doc-title">Nota técnico-metodológica</h1>
+    <p class="doc-sub">Observatório de Vulnerabilidade Socioambiental por Unidade Territorial (NUI)</p>
+
+    <div class="meta-box">
+      <div><strong>Versão do conjunto de dados</strong>V5 (<span class="ph">[ex.: v5.0]</span>)</div>
+      <div><strong>Data de consolidação</strong><span class="ph">[mês/ano da consolidação]</span></div>
+      <div><strong>Coordenação</strong><span class="ph">[nome da coordenação / instituição]</span></div>
+      <div><strong>Equipe / parceiros</strong><span class="ph">[pesquisadores, estudantes e instituições]</span></div>
+      <div><strong>Mapa interativo</strong><a href="./index.html">WebGIS Observatório de Vulnerabilidade Socioambiental</a></div>
+      <div><strong>Repositório de dados</strong><a href="./repositorio.html">Repositório de dados abertos</a></div>
+    </div>
+
+    <div class="callout">
+      <strong>Nota de leitura.</strong> Este observatório constitui uma infraestrutura cartográfica de pesquisa voltada à organização, à consulta e à visualização comparativa de indicadores de vulnerabilidade socioambiental por unidade territorial (NUI). Os valores, percentuais de exposição e áreas de interseção consolidados na camada <code>ConsolidadoV5.geojson</code> sintetizam atributos de fontes heterogêneas e devem ser interpretados conforme os critérios operacionais e limites descritos nesta nota.
+    </div>
+
+    <div class="callout warn">
+      <strong>Revisão, correção e contato.</strong> Pesquisadores, gestores públicos e equipes técnicas podem reportar inconsistências, sugerir atualizações ou solicitar esclarecimentos sobre a base pelo canal de contato indicado em <a href="#sec10">Equipe, citação e referências</a> (<span class="ph">[e-mail institucional]</span>).
+    </div>
+
+    <h2 id="sec1">1. Finalidade e escopo</h2>
+    <p>O <strong>Observatório de Vulnerabilidade Socioambiental</strong> é um painel web (WebGIS) de acesso público dedicado à reunião, à padronização e à espacialização de informações sobre unidades territoriais (NUI), combinando caracterização do núcleo, risco e proteção ambiental, infraestrutura urbana, perfil demográfico e socioeconômico e condições ambientais (LST e NDVI).</p>
+    <p>A proposta articula três objetivos complementares:</p>
+    <ol>
+      <li><strong>Documental:</strong> consolidar em estrutura tabular e georreferenciada única os atributos de caracterização dos NUI, domicílios, indicadores socioambientais e variáveis de interseção espacial;</li>
+      <li><strong>Analítico:</strong> viabilizar a exploração territorial comparada por município, polo, agrupamento de municípios e unidade territorial (NUI), com gráficos de distribuição, legendas interativas e ranking dinâmico;</li>
+      <li><strong>Infraestrutural:</strong> disponibilizar a base consolidada e a exportação dos registros filtrados em formatos abertos (GeoJSON e CSV) para inspeção, crítica e reuso em pesquisa.</li>
+    </ol>
+    <p>A unidade básica de análise da interface é a <strong>unidade territorial (NUI)</strong>, identificada pelo código (<code>V0</code>, com fallback para <code>fid</code> ou <code>id</code>) e associada a atributos territoriais como município (<code>V2a</code>), polo (<code>V1</code>) e agrupamento de municípios (<code>V2b</code>).</p>
+
+    <h2 id="sec2">2. Síntese quantitativa e eixos</h2>
+    <p>A camada carregada pelo mapa (<code>ConsolidadoV5.geojson</code>) reúne as feições georreferenciadas com geometria válida e organiza suas variáveis em três grandes eixos analíticos na interface, desdobrados em temas temáticos e indicadores específicos.</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Eixo / Indicador principal</th>
+            <th>Temas componentes</th>
+            <th>Tipos de variáveis e medidas</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Núcleo urbano e habitação (NUI)</strong></td>
+            <td>Caracterização dos NUI, Território e risco (NUI), Forma urbana e habitação, Domicílios</td>
+            <td>Categóricas codificadas (<code>V2b</code>–<code>V17</code>), campos descritivos (<code>V3b</code>–<code>V18</code>) e contagem/estimativa de domicílios (<code>V4a</code>, <code>V19</code>)</td>
+          </tr>
+          <tr>
+            <td><strong>Infraestrutura, perfil e ambiente</strong></td>
+            <td>Infraestrutura urbana, Perfil demográfico, Socioeconômico, Condições ambientais</td>
+            <td>Médias e somas de percentual de exposição (%), valores monetários (R$), temperatura (°C), índices decimais (NDVI) e exposições específicas</td>
+          </tr>
+          <tr>
+            <td><strong>Riscos, bacias e áreas protegidas</strong></td>
+            <td>Inundação, Deslizamento, APPs, BATER e bacias, ZEIS, Unidades de Conservação</td>
+            <td>Percentual de exposição (<code>pct_exp_*</code>) e área de interseção em metros quadrados (<code>area_*_m2</code>), incluindo campos dinâmicos por prefixo</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="sec3">3. Estrutura dos indicadores e temas</h2>
+    <p>Na interface do observatório, a seleção ocorre de forma hierárquica: o usuário escolhe primeiro o <strong>Indicador</strong> principal, depois o <strong>Tema</strong> correspondente (e a variável específica, quando o tema reúne múltiplos indicadores) e, para variáveis numéricas, a <strong>medida</strong> e o <strong>método de classificação</strong>.</p>
+
+    <h3>3.1. Núcleo urbano e habitação (NUI)</h3>
+    <ul>
+      <li><strong>Caracterização dos NUI:</strong> tipo do NUI (<code>V5a</code>), tempo de estabelecimento (<code>V6</code>), dinâmica imobiliária (<code>V7</code>), contiguidade urbana (<code>V8</code>), agrupamento de municípios (<code>V2b</code>) e fonte do nome (<code>V3b</code>).</li>
+      <li><strong>Território e risco (NUI):</strong> presença de ZEIS (<code>V9</code>), áreas protegidas (<code>V10a</code>), APP no interior do NUI (<code>V11a</code>), indício de situação de risco (<code>V12a</code>), suscetibilidade a risco (<code>V13a</code>) e grau de suscetibilidade (<code>V13b</code>).</li>
+      <li><strong>Forma urbana e habitação:</strong> traçado — vias e acesso (<code>V14a</code>), definição dos lotes (<code>V15a</code>), condição das construções (<code>V16a</code>) e infraestrutura (<code>V17</code>).</li>
+      <li><strong>Domicílios:</strong> número de domicílios (<code>V4a</code>) e estimativa de domicílios (<code>V19</code>).</li>
+    </ul>
+
+    <h3>3.2. Infraestrutura, perfil e ambiente</h3>
+    <ul>
+      <li><strong>Infraestrutura urbana:</strong> proporção média e exposição (%) referentes a domicílios sem arborização, sem abastecimento de água, sem calçada, sem coleta de lixo, sem esgotamento sanitário, sem iluminação pública, sem bueiro e variável percentual de bueiro.</li>
+      <li><strong>Perfil demográfico:</strong> população de 0 a 14 anos, mulheres, população negra, população com 60 anos ou mais e densidade demográfica.</li>
+      <li><strong>Socioeconômico:</strong> analfabetismo (20 a 59 anos), analfabetismo (60 anos ou mais) e renda da pessoa responsável.</li>
+      <li><strong>Condições ambientais:</strong> temperatura de superfície (LST), índice de vegetação (NDVI), exposição a áreas de risco e exposição a áreas de mangue.</li>
+    </ul>
+
+    <h3>3.3. Riscos, bacias e áreas protegidas</h3>
+    <ul>
+      <li><strong>Riscos hidrometeorológicos e geomorfológicos:</strong> classes alta, média e baixa de inundação e de deslizamento, com medidas de exposição (%) e área (m²).</li>
+      <li><strong>Proteção ambiental, bacias e ordenamento:</strong> APPs (total e detalhamentos), BATER e bacias hidrográficas (Beberibe, Capibaribe, Jaboatão, Paratibe e Tejipió), ZEIS e Unidades de Conservação, com suporte a campos dinâmicos iniciados por <code>pct_exp_zeis_</code> e <code>pct_exp_uc_</code>.</li>
+    </ul>
+
+    <h2 id="sec4">4. Fontes e integração territorial</h2>
+    <p>A base consolidada integra informações de caracterização territorial, levantamentos socioeconômicos e demográficos, sensoriamento remoto e mapeamentos temáticos de risco e proteção ambiental <span class="ph">[detalhar fontes específicas, datas de referência e recorte geográfico do ConsolidadoV5]</span>:</p>
+    <ul>
+      <li><strong>Cadastros e levantamentos territoriais dos NUI:</strong> atributos categóricos e descritivos referentes às unidades territoriais, municípios (<code>V2a</code>), polos (<code>V1</code>) e agrupamentos (<code>V2b</code>).</li>
+      <li><strong>Dados censitários, demográficos e socioeconômicos:</strong> variáveis agregadas de domicílios, população por faixa etária/sexo/raça ou cor, densidade, analfabetismo e renda <span class="ph">[especificar fonte e ano, ex.: Censo IBGE]</span>.</li>
+      <li><strong>Camadas ambientais e de interseção espacial:</strong> produtos de sensoriamento remoto (LST e NDVI) e sobreposições com manchas de inundação e deslizamento, mangue, áreas de risco, APPs, bacias, ZEIS e UCs.</li>
+    </ul>
+
+    <h2 id="sec5">5. Medidas, escalas e classificação</h2>
+    <h3>5.1. Variáveis apresentadas (medidas)</h3>
+    <p>Para indicadores numéricos, o painel distingue explicitamente três medidas não equivalentes:</p>
+    <ul>
+      <li><strong>Valor:</strong> utiliza o campo principal do indicador (média ou variável base, com fallback para exposição ou área quando aplicável), formatado conforme a unidade (contagem inteira, percentual, moeda em R$, temperatura em °C ou decimal).</li>
+      <li><strong>Exposição (%):</strong> exibe o percentual de exposição associado ao indicador (<code>exposure</code>), quando disponível na base.</li>
+      <li><strong>Área (m²):</strong> exibe a área de interseção em metros quadrados (<code>area</code>), quando disponível para o indicador selecionado.</li>
+    </ul>
+
+    <h3>5.2. Métodos de classificação cartográfica</h3>
+    <p>Nos indicadores numéricos, os polígonos podem ser classificados de três formas:</p>
+    <ul>
+      <li><strong>Quantis (5 classes):</strong> separa os valores das unidades filtradas em cinco faixas de mesma frequência relativa (percentis 20, 40, 60 e 80).</li>
+      <li><strong>Intervalos iguais (5 classes):</strong> divide o intervalo entre o menor e o maior valor observado em cinco faixas de amplitude constante.</li>
+      <li><strong>Contínua:</strong> aplica interpolação gradual de cores entre o valor mínimo e o valor máximo da seleção atual.</li>
+    </ul>
+    <p>Para variáveis categóricas, cada categoria recebe cor própria a partir de dicionário explícito de códigos (<code>D</code>) e valores observados na camada, sem interpolação numérica.</p>
+
+    <h2 id="sec6">6. Controle de qualidade e tratamento de lacunas</h2>
+    <p>Durante o carregamento e a renderização de <code>ConsolidadoV5.geojson</code>, a aplicação adota os seguintes procedimentos:</p>
+    <ul>
+      <li><strong>Validação de feições e geometria:</strong> são consideradas apenas feições da <code>FeatureCollection</code> que possuem geometria válida; campos vazios ou nulos não são convertidos em zero no cálculo de médias.</li>
+      <li><strong>Compatibilidade de nomes de campos (aliases):</strong> o carregador normaliza nomes alternativos para campos equivalentes (como <code>lst_amean</code> / <code>amean_lst</code>, <code>ndvi_amean</code> / <code>amean_ndvi</code>, <code>pct_exp_bater</code> / <code>perc_bater</code> e variações de deslizamento/movimento de massa) e registra apenas as chaves efetivamente presentes com valor não vazio.</li>
+      <li><strong>Filtros encadeados e isolamento não destrutivo:</strong> os filtros de Município, Polo, Agrupamento e NUI encadeiam as opções disponíveis dinamicamente; clicar em uma classe na legenda ou no gráfico isola visualmente a classe sem alterar o arquivo de origem, e a exportação CSV gera apenas as unidades atualmente filtradas.</li>
+    </ul>
+
+    <h2 id="sec7">7. Ética, privacidade e governança</h2>
+    <p>O observatório organiza dados agregados e de caracterização socioambiental e territorial para fins de pesquisa, planejamento e transparência pública:</p>
+    <ul>
+      <li>A visualização prioriza indicadores e atributos territoriais por NUI, sem expor dados pessoais sensíveis ou identificadores individuais de moradores.</li>
+      <li>Alterações de visualização, filtros e classificações ocorrem no navegador do usuário, preservando a integridade da base publicada.</li>
+      <li>Solicitações de revisão ou atualização de registros devem ser encaminhadas à equipe responsável para conferência técnica antes de eventual publicação de nova versão.</li>
+    </ul>
+
+    <h2 id="sec8">8. Reprodutibilidade e artefatos</h2>
+    <p>A plataforma opera como aplicação web estática e inspecionável, apoiada nos seguintes arquivos principais:</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Artefato</th>
+            <th>Função na aplicação</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>ConsolidadoV5.geojson</code></td>
+            <td>Camada georreferenciada consolidada com geometrias dos NUI e atributos de caracterização, indicadores socioambientais e interseções espaciais.</td>
+          </tr>
+          <tr>
+            <td><code>index.html</code></td>
+            <td>Interface WebGIS interativa com mapa Leaflet, filtros encadeados, seleção de indicador/tema, gráfico Chart.js, legenda, ranking, perfil do NUI e exportação CSV.</td>
+          </tr>
+          <tr>
+            <td><code>metodologia.html</code></td>
+            <td>Esta nota técnico-metodológica com documentação da estrutura, fontes, medidas, qualidade e limites da base.</td>
+          </tr>
+          <tr>
+            <td><code>repositorio.html</code></td>
+            <td>Página de acesso aos conjuntos de dados originais, documentação complementar e downloads abertos.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="sec9">9. Limitações e uso recomendado</h2>
+    <p>A leitura dos resultados no mapa, nos gráficos e no ranking deve considerar os seguintes limites:</p>
+    <ul>
+      <li><strong>Não equivalência entre medidas:</strong> valor médio, percentual de exposição e área de interseção (m²) medem grandezas distintas e não devem ser comparados diretamente entre si.</li>
+      <li><strong>Sobreposição espacial e exposição:</strong> quando há sobreposição de polígonos ou camadas de referência, a soma de percentuais de exposição pode ultrapassar 100% ou refletir sobreposições territoriais específicas.</li>
+      <li><strong>Lacunas e defasagem temporal:</strong> campos ausentes, categorias como <em>Sem informação</em> ou <em>Não aferido</em> e diferenças de data entre fontes limitam inferências absolutas e exigem contextualização territorial.</li>
+      <li><strong>Uso recomendado:</strong> indicado para análise exploratória, comparação territorial de indicadores, formulação de hipóteses e apoio a estudos socioambientais; não substitui levantamentos de campo específicos ou avaliações técnicas pontuais.</li>
+    </ul>
+
+    <h2 id="sec10">10. Equipe, citação e referências</h2>
+    <h3>Equipe do projeto</h3>
+    <ul>
+      <li><strong>Coordenação:</strong> <span class="ph">[nome da coordenação]</span>.</li>
+      <li><strong>Pesquisadores:</strong> <span class="ph">[nomes dos pesquisadores]</span>.</li>
+      <li><strong>Estudantes:</strong> <span class="ph">[nomes dos estudantes]</span>.</li>
+      <li><strong>Design, desenvolvimento WebGIS e apoio:</strong> <span class="ph">[nomes e instituições]</span>.</li>
+    </ul>
+
+    <h3>Citação sugerida</h3>
+    <div class="cite-box">
+      <span class="ph">[SOBRENOME, Nome et al.]</span>. <strong>Observatório de Vulnerabilidade Socioambiental</strong>: painel WebGIS e conjunto de dados (<span class="ph">[ConsolidadoV5]</span>). <span class="ph">[Local / Instituição]</span>, <span class="ph">[ano]</span>. Disponível em: <span class="ph">[URL da plataforma]</span>. Acesso em: dia mês ano.
+    </div>
+
+    <h3>Referências principais</h3>
+    <ul>
+      <li><span class="ph">[Referência 1 — base territorial / malha / cadastros]</span></li>
+      <li><span class="ph">[Referência 2 — dados demográficos e socioeconômicos]</span></li>
+      <li><span class="ph">[Referência 3 — sensoriamento remoto, riscos, bacias e áreas protegidas]</span></li>
+    </ul>
+  </main>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let theme="light";
+try{theme=localStorage.getItem("ovs-theme")||"light"}catch(e){}
+function applyTheme(t){
+  theme=t;
+  document.documentElement.dataset.theme=t;
+  try{localStorage.setItem("ovs-theme",t)}catch(e){}
+  $("metaTheme").content=t==="light"?"#eef4f2":"#07151b";
+  $("themeBtn").textContent=t==="light"?"☾ Tema":"☀ Tema";
+}
+$("themeBtn").onclick=()=>applyTheme(theme==="light"?"dark":"light");
+applyTheme(theme);
+</script>
+</body>
+</html>
