@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eef1f6" id="metaTheme">
+<title>Explorador de Dados — Base Completa de Núcleos Urbanos Informais (NUI)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#eef1f6; --panel:#ffffff; --raise:#f3f5fa; --line:#dde2ec;
+  --ink:#101a3a; --mute:#5b6785; --soft:#2e3a5e; --ac:#3548e6; --ac-soft:rgba(53,72,230,.10);
+  --onac:#ffffff; --tipbg:#ffffff; --shadow:0 12px 32px rgba(16,26,58,.12); --scroll:#c4cde0;
+}
+[data-theme=dark]{
+  --bg:#0b1022; --panel:#121a33; --raise:#19223f; --line:#263052;
+  --ink:#e8ecf8; --mute:#8d99bb; --soft:#c3cbe6; --ac:#8ea0ff; --ac-soft:rgba(142,160,255,.15);
+  --onac:#0b1022; --tipbg:#121a33; --shadow:0 12px 32px rgba(0,0,0,.48); --scroll:#313e66;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:13.5px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+h1,h2,h3,h4{font-family:Syne,"Atkinson Hyperlegible",sans-serif;margin:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+
+/* Header */
+.top{position:sticky;top:0;z-index:700;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 24px;border-radius:0;border-width:0 0 1px;flex-wrap:wrap;background:var(--panel)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:38px;height:38px;flex:none}
+.eyebrow{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ac)}
+.brand h1{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.navb{padding:7px 12px;border-radius:10px;font-weight:700;font-size:12px;text-decoration:none;transition:.16s;display:inline-flex;align-items:center;gap:6px;color:var(--soft)}
+.navb:hover{background:var(--raise);color:var(--ink)}
+.navb.on{background:var(--ac-soft);color:var(--ac)}
+
+/* Layout principal */
+.wrap{max-width:1460px;margin:0 auto;padding:22px 24px 56px;display:grid;gap:18px}
+.hero{padding:22px 26px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.hero h2{font-size:24px;font-weight:800;letter-spacing:-.025em;margin-top:3px}
+.hero p{margin:6px 0 0;color:var(--soft);max-width:780px}
+.hero-stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat-pill{padding:10px 14px;border-radius:13px;background:var(--raise);border:1px solid var(--line);min-width:125px}
+.stat-pill small{display:block;font-size:10.5px;color:var(--mute)}
+.stat-pill b{display:block;font:800 18px/1.2 Syne,"Atkinson Hyperlegible",sans-serif;margin-top:2px}
+
+/* Barra de filtros */
+.filters{padding:16px 20px;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1.2fr auto;gap:10px;align-items:end}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:11px;font-weight:700;color:var(--mute)}
+input[type=search],select{width:100%;height:37px;border-radius:10px;border:1px solid var(--line);background:var(--raise);padding:0 11px;outline:none;transition:border-color .16s}
+input:focus,select:focus{border-color:var(--ac);background:var(--panel)}
+select option{background:var(--tipbg);color:var(--ink)}
+.btn{height:37px;padding:0 14px;border-radius:10px;background:var(--raise);border:1px solid var(--line);font-weight:700;font-size:12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;transition:.16s}
+.btn:hover{border-color:var(--ac);background:var(--ac-soft);color:var(--ac)}
+.btn.primary{background:var(--ac);color:var(--onac);border-color:var(--ac)}
+.btn.primary:hover{filter:brightness(1.06);color:var(--onac)}
+
+/* Grade de trabalho: Tabela + Ficha Técnica */
+.workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.panel-card{padding:18px 20px;overflow:hidden;display:flex;flex-direction:column;height:100%;min-height:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;flex:0 0 auto}
+.panel-head h3{font-size:17px;font-weight:800}
+.panel-sub{font-size:12px;color:var(--mute)}
+
+/* Tabela completa */
+.tbl-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chip{padding:5px 10px;border-radius:99px;background:var(--raise);border:1px solid var(--line);font-size:11.5px;color:var(--soft);transition:.15s;font-weight:700}
+.chip:hover{border-color:var(--ac);color:var(--ink)}
+.chip.on{background:var(--ac);color:var(--onac);border-color:var(--ac)}
+.tbl-wrap{flex:1 1 auto;min-height:580px;max-height:calc(100vh - 115px);overflow:auto;border:1px solid var(--line);border-radius:13px;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead th{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line);padding:10px 11px;text-align:left;font-weight:700;color:var(--soft);white-space:nowrap;cursor:pointer;user-select:none}
+thead th:hover{color:var(--ac)}
+thead th.num,tbody td.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{border-bottom:1px solid var(--line);cursor:pointer;transition:background .12s}
+tbody tr:hover{background:var(--raise)}
+tbody tr.sel{background:var(--ac-soft);box-shadow:inset 3px 0 var(--ac)}
+tbody td{padding:9px 11px;white-space:nowrap}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.b-grp-1{background:rgba(53,72,230,.15);color:#3548e6}
+.b-grp-2{background:rgba(23,166,115,.16);color:#117a53}
+.b-grp-3{background:rgba(240,163,94,.22);color:#b85814}
+.b-grp-4{background:rgba(217,85,107,.16);color:#b42318}
+.b-grp-ND{background:var(--raise);color:var(--mute)}
+[data-theme=dark] .b-grp-1{color:#8ea0ff}
+[data-theme=dark] .b-grp-2{color:#5ce0b0}
+[data-theme=dark] .b-grp-3{color:#f4b078}
+[data-theme=dark] .b-grp-4{color:#ff8fa3}
+
+/* Ficha técnica individual */
+.fiche-sticky{position:sticky;top:82px;max-height:calc(100vh - 102px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
+#ficheContent{flex:1 1 auto;min-height:0}
+.fiche-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.fiche-head h3{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.fiche-meta{font-size:12px;color:var(--mute);margin-top:3px}
+.fiche-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
+.kpi-box{padding:10px 12px;border-radius:12px;background:var(--raise);border:1px solid var(--line)}
+.kpi-box small{display:block;font-size:10.5px;color:var(--mute)}
+.kpi-box b{display:block;font:800 15.5px/1.25 Syne,"Atkinson Hyperlegible",sans-serif;margin-top:2px}
+.meter{height:5px;border-radius:99px;background:var(--panel);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--ac)}
+.radar-box{margin-top:12px;padding:12px;border-radius:13px;background:var(--raise);border:1px solid var(--line);height:245px;position:relative}
+.radar-title{font-size:11.5px;font-weight:700;color:var(--mute);margin-bottom:4px;display:flex;justify-content:space-between}
+.sec-acc{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--raise)}
+.sec-acc summary{padding:10px 13px;font-weight:700;font-size:12.5px;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sec-acc summary::-webkit-details-marker{display:none}
+.sec-acc summary::after{content:"+";color:var(--ac);font-size:15px}
+.sec-acc[open] summary::after{content:"–"}
+.q-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 13px;border-top:1px solid var(--line);background:var(--panel);font-size:12px}
+.q-row span{color:var(--soft)}
+.q-row b{text-align:right;font-weight:700;max-width:60%}
+.risk-strip{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:10px 13px;border-top:1px solid var(--line);background:var(--panel)}
+.rk-cell{padding:7px 9px;border-radius:9px;background:var(--raise);border:1px solid var(--line);font-size:11.5px}
+.rk-cell small{display:block;color:var(--mute);font-size:10px}
+.rk-cell b{display:block;margin-top:2px}
+
+.toast{padding:14px 18px;border-radius:14px;border:1px solid #d9556b;background:var(--panel);color:var(--ink)}
+.hidden{display:none!important}
+
+@media(max-width:1180px){
+  .filters{grid-template-columns:1fr 1fr}
+  .workspace{grid-template-columns:1fr;align-items:start}
+  .panel-card{height:auto}
+  .tbl-wrap{max-height:60vh;min-height:320px}
+  .fiche-sticky{position:static;max-height:none}
+}
+@media(max-width:640px){
+  .top{padding:10px 14px}
+  .wrap{padding:14px 14px 40px}
+  .filters{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr}
+}
+@media print{
+  .top,.filters,.panel-card:first-child,.fiche-actions,.radar-box{display:none!important}
+  .workspace{display:block!important}
+  .fiche-sticky{position:static!important;max-height:none!important;box-shadow:none!important;border:0!important}
+  .sec-acc{break-inside:avoid}
+  body{background:#fff!important;color:#101a3a!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top card">
+  <div class="brand">
+    <a href="./index.html" title="Voltar ao WebGIS">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="9" fill="var(--ac)"/>
+        <path d="M6 12q5-5 10 0t10 0M6 18q5-5 10 0t10 0M6 24q5-5 10 0t10 0"
+        fill="none" stroke="var(--onac)" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </a>
+    <div>
+      <div class="eyebrow">Explorador de Dados</div>
+      <h1>Base completa de Núcleos Urbanos Informais &amp; Ficha técnica</h1>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Navegação">
+    <a class="navb" href="./index.html">🗺 Mapa Interativo</a>
+    <a class="navb on" href="./explorador.html">📊 Explorador</a>
+    <a class="navb" href="./metodologia.html">📄 Metodologia</a>
+    <a class="navb" href="./repositorio.html">⇩ Repositório</a>
+    <button type="button" class="navb" id="themeBtn" title="Alternar tema">☾ Tema</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section class="card hero">
+    <div>
+      <div class="eyebrow">Consulta Tabular &amp; Diagnóstico por NUI</div>
+      <h2>Explore todos os Núcleos Urbanos Informais e inspecione cada ficha técnica</h2>
+      <p>Filtre, ordene e compare os indicadores cadastrais, déficits de infraestrutura urbana, perfil demográfico e socioeconômico, condições ambientais (LST e NDVI) e exposição a riscos e áreas protegidas.</p>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-pill"><small>NUIs exibidos</small><b id="stCount">—</b></div>
+      <div class="stat-pill"><small>Domicílios (total)</small><b id="stDom">—</b></div>
+      <div class="stat-pill"><small>LST médio</small><b id="stLst">—</b></div>
+      <div class="stat-pill"><small>Área de risco (média)</small><b id="stRisco">—</b></div>
+    </div>
+  </section>
+
+  <div id="errToast" class="toast hidden"></div>
+
+  <section class="card filters" aria-label="Filtros da base">
+    <div class="fld">
+      <label for="fSearch">Busca rápida (código, nome ou município)</label>
+      <input type="search" id="fSearch" placeholder="Ex.: PE_2611606..., Coque, Recife…">
+    </div>
+    <div class="fld">
+      <label for="fMun">Município</label>
+      <select id="fMun"><option value="">Todos</option></select>
+    </div>
+    <div class="fld">
+      <label for="fGrupo">Agrupamento (V2b)</label>
+      <select id="fGrupo"><option value="">Todos</option></select>
+    </div>
+    <div class="fld">
+      <label for="fTipo">Tipo do NUI (V5a)</label>
+      <select id="fTipo"><option value="">Todos</option></select>
+    </div>
+    <div class="fld">
+      <label for="fPerfil">Perfil Analítico</label>
+      <select id="fPerfil">
+        <option value="">Todos os NUIs</option>
+        <option value="risco_alto">Alta exposição a risco (≥ 25%)</option>
+        <option value="inund_alta">Inundação alta (&gt; 0%)</option>
+        <option value="desliz_alta">Deslizamento alto (&gt; 0%)</option>
+        <option value="sem_esgoto">Déficit de esgotamento (≥ 50%)</option>
+        <option value="zeis">Inserido em ZEIS (Sim / Parcial)</option>
+        <option value="app">Com APP no interior (Sim)</option>
+      </select>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button type="button" class="btn" id="resetBtn">Limpar</button>
+      <button type="button" class="btn primary" id="csvBtn">⇩ Exportar CSV</button>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <!-- Coluna esquerda: Base completa tabular -->
+    <div class="card panel-card">
+      <div class="panel-head">
+        <div>
+          <h3>Base Completa de Núcleos Urbanos Informais</h3>
+          <div class="panel-sub" id="tblSub">Clique em uma linha para carregar a ficha técnica individual ao lado</div>
+        </div>
+        <div class="tbl-tools" id="colGroupBtns">
+          <button type="button" class="chip on" data-grp="sintese">Síntese</button>
+          <button type="button" class="chip" data-grp="infra">Infraestrutura</button>
+          <button type="button" class="chip" data-grp="riscos">Riscos &amp; Ambiente</button>
+          <button type="button" class="chip" data-grp="socio">Socioeconômico</button>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table id="nuiTable">
+          <thead id="tblHead"></thead>
+          <tbody id="tblBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Coluna direita: Ficha técnica individual -->
+    <aside class="card panel-card fiche-sticky" id="fichePanel" aria-live="polite">
+      <div id="ficheContent">
+        <p style="color:var(--mute)">Carregando ficha técnica…</p>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<script>
+"use strict";
+const GEOJSON_URL="./ConsolidadoV6.geojson";
+const $=id=>document.getElementById(id);
+
+const D={
+  V2b:{1:"Grupo 1 (>300 mil hab.)",2:"Grupo 2 (100–300 mil)",3:"Grupo 3 (20–100 mil)",4:"Grupo 4 (até 20 mil)"},
+  V3b:{1:"Prefeitura",2:"Moradores",3:"Outra fonte"},
+  V5a:{1:"Favela ou ocupação espontânea",2:"Loteamento irregular/clandestino",3:"Conjunto habitacional",4:"Distrito ou povoado",5:"Sede municipal",6:"Populações tradicionais",7:"Outro",8:"Misto"},
+  V6:{1:"Menos de 1 ano",2:"1 a 5 anos",3:"5 a 10 anos",4:"Acima de 10 anos",5:"Sem informação"},
+  V7:{1:"Rápido surgimento de moradias",2:"Lento surgimento de moradias",3:"Estável",4:"Lenta diminuição",5:"Rápida diminuição",6:"Não aferido"},
+  V8:{1:"Isolado da malha urbana",2:"Na periferia da malha",3:"Inserido na malha urbana",4:"Não aferido"},
+  V9:{1:"Sim",2:"Não",3:"Parcialmente",4:"Não se aplica"},
+  V10a:{1:"Não",2:"UC de proteção integral",3:"UC de uso sustentável",4:"Proteção aos mananciais",5:"Outras áreas protegidas"},
+  V11a:{1:"Sim",0:"Não"},
+  V12a:{1:"Sem informação",2:"Não",3:"Sim"},
+  V13a:{1:"Sem informação",2:"Não",3:"Completamente",4:"Parcialmente"},
+  V13b:{1:"Alto",2:"Médio",3:"Alto e médio"},
+  V14a:{1:"Semelhante à cidade formal",2:"Traçado regulador parcial",3:"Predomina ausência de traçado",4:"Ausência de traçado",5:"Não aferido"},
+  V15a:{1:"Lotes definidos, com recuos",2:"Lotes definidos, sem recuos",3:"Lotes indefinidos, com espaço",4:"Lotes indefinidos, alta ocupação",5:"Não aferido"},
+  V16a:{1:"Padrão popular consolidado",2:"Consolidação e precariedade mistas",3:"Precárias ou improvisadas",4:"Não aferido"},
+  V17:{1:"Infraestrutura adequada",2:"Infraestrutura parcial",3:"Ausente ou muito precária",4:"Não aferido"}
+};
+
+const CATF=[
+  ["Agrupamento municipal","V2b"],["Tipo do NUI","V5a"],["Tempo de estabelecimento","V6"],
+  ["Dinâmica imobiliária","V7"],["Contiguidade urbana","V8"],["ZEIS","V9"],
+  ["Áreas protegidas","V10a"],["APP no interior do NUI","V11a"],["Indício de risco","V12a"],
+  ["Suscetibilidade a risco","V13a"],["Grau de suscetibilidade","V13b"],["Traçado (vias e acesso)","V14a"],
+  ["Definição dos lotes","V15a"],["Condição das construções","V16a"],["Infraestrutura geral","V17"],
+  ["Fonte do nome","V3b"]
+];
+
+const TXTF=[
+  ["Fonte do nº de domicílios","V4b"],["Proporção entre tipos","V5c"],["Especificação do tipo","V5b"],
+  ["Tipo de área protegida","V10b"],["Tipo de APP","V11b"],["Fonte das APP","V11c"],
+  ["Especificação do risco","V12b"],["Especificação do traçado","V14b"],["Especificação dos lotes","V15b"],
+  ["Especificação das construções","V16b"],["Observações","V18"]
+];
+
+const RISKS=[
+  {key:"pct_exp_arearisco",label:"Área de Risco (Geral)"},
+  {key:"pct_exp_inundacao_alta",label:"Inundação — Alta"},
+  {key:"pct_exp_inundacao_média",label:"Inundação — Média"},
+  {key:"pct_exp_deslizamento_alta",label:"Deslizamento — Alta"},
+  {key:"pct_exp_deslizamento_média",label:"Deslizamento — Média"},
+  {key:"pct_exp_app",label:"APP (Total)"},
+  {key:"pct_exp_zeis",label:"ZEIS"},
+  {key:"pct_exp_mangue",label:"Áreas de Mangue"}
+];
+
+let allF=[],filtF=[],selF=null,colGroup="sintese",sortKey="dom",sortDir="desc",radarChart=null;
+
+const props=f=>f&&f.properties||{};
+const code=f=>{const p=props(f);return String(p.V0??p.fid??p.id??"Sem código")};
+const nomeNui=f=>String(props(f).V3a??"").trim();
+const mun=f=>String(props(f).V2a??"—").trim();
+const polo=f=>String(props(f).V1??"—").trim();
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function num(v){
+  if(v==null||v==="")return null;
+  if(typeof v==="number")return Number.isFinite(v)?v:null;
+  let s=String(v).trim();
+  if(/^-?\d{1,3}(\.\d{3})+,\d+$/.test(s))s=s.replace(/\./g,"").replace(",",".");
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
+  else if(s.includes(",")&&!s.includes("."))s=s.replace(",",".");
+  const n=Number(s);return Number.isFinite(n)?n:null;
+}
+const val=(f,k)=>k?num(props(f)[k]):null;
+const fmt=(v,d=2)=>{const n=num(v);return n===null?"—":n.toLocaleString("pt-BR",{maximumFractionDigits:d})};
+const pct=v=>num(v)===null?"—":fmt(v,1)+"%";
+const brl=v=>num(v)===null?"—":num(v).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const avg=a=>{const v=a.filter(x=>x!==null);return v.length?v.reduce((s,x)=>s+x,0)/v.length:null};
+function humanize(t){return String(t).replace(/^(pct_exp_|soma_pct_exp_|media_|area_)/,"").replace(/_/g," ").replace(/\bapa\b/gi,"APA").replace(/\barie\b/gi,"ARIE").replace(/\buc\b/gi,"UC").replace(/\b\w/g,c=>c.toUpperCase())}
+
+function catLabel(f,k){
+  const r=props(f)[k];
+  if(r==null)return "—";
+  const t=String(r).trim();
+  if(!t||t==="-")return "—";
+  const dict=D[k];
+  const n=num(t);
+  if(n!==null&&dict&&dict[n])return dict[n];
+  const m=t.match(/^(?:Grupo\s*)?(\d+)\b/i);
+  if(m&&dict&&dict[m[1]])return dict[m[1]];
+  return t;
+}
+
+function grpNum(f){
+  const n=num(props(f).V2b);
+  if(n!==null&&[1,2,3,4].includes(n))return String(n);
+  return "ND";
+}
+
+function domVal(f){
+  return val(f,"V4a")??val(f,"V19");
+}
+
+function toProp01(v){
+  if(v===null)return 0;
+  return v>1?v/100:v;
+}
+
+/* Tema */
+let theme="light";
+try{theme=localStorage.getItem("ovs-theme")||"light"}catch(e){}
+function applyTheme(t){
+  theme=t;document.documentElement.dataset.theme=t;
+  try{localStorage.setItem("ovs-theme",t)}catch(e){}
+  $("metaTheme").content=t==="light"?"#eef1f6":"#0b1022";
+  $("themeBtn").textContent=t==="light"?"☾ Tema":"☀ Tema";
+  if(selF)renderFiche(selF);
+}
+$("themeBtn").onclick=()=>applyTheme(theme==="light"?"dark":"light");
+applyTheme(theme);
+
+/* Colunas da tabela por grupo */
+const COL_GROUPS={
+  sintese:[
+    {key:"cod",label:"Código NUI",get:f=>code(f),fmt:f=>`<b>${esc(code(f))}</b>`},
+    {key:"nome",label:"Nome / Localidade",get:f=>nomeNui(f),fmt:f=>esc(nomeNui(f)||"—")},
+    {key:"mun",label:"Município",get:f=>mun(f),fmt:f=>esc(mun(f))},
+    {key:"grp",label:"Agrup.",get:f=>catLabel(f,"V2b"),fmt:f=>{const g=grpNum(f);return `<span class="badge b-grp-${g}">${esc(g==="ND"?"n.d.":"Grupo "+g)}</span>`}},
+    {key:"tipo",label:"Tipo do NUI",get:f=>catLabel(f,"V5a"),fmt:f=>esc(catLabel(f,"V5a"))},
+    {key:"dom",label:"Domicílios",num:true,get:f=>domVal(f),fmt:f=>`<b>${fmt(domVal(f),0)}</b>`},
+    {key:"lst",label:"LST (°C)",num:true,get:f=>val(f,"lst_amean"),fmt:f=>num(val(f,"lst_amean"))===null?"—":fmt(val(f,"lst_amean"),1)+" °C"},
+    {key:"ndvi",label:"NDVI",num:true,get:f=>val(f,"ndvi_amean"),fmt:f=>fmt(val(f,"ndvi_amean"),2)},
+    {key:"risco",label:"Área Risco",num:true,get:f=>val(f,"pct_exp_arearisco"),fmt:f=>pct(val(f,"pct_exp_arearisco"))}
+  ],
+  infra:[
+    {key:"cod",label:"NUI",get:f=>code(f),fmt:f=>`<b>${esc(code(f))}</b> <small style="color:var(--mute)">${esc(mun(f))}</small>`},
+    {key:"agua",label:"Sem Água",num:true,get:f=>val(f,"media_dom_sem_agua"),fmt:f=>pct(val(f,"media_dom_sem_agua"))},
+    {key:"esgoto",label:"Sem Esgoto",num:true,get:f=>val(f,"media_dom_sem_esgoto"),fmt:f=>pct(val(f,"media_dom_sem_esgoto"))},
+    {key:"lixo",label:"Sem Lixo",num:true,get:f=>val(f,"media_dom_sem_lixo"),fmt:f=>pct(val(f,"media_dom_sem_lixo"))},
+    {key:"arb",label:"Sem Arboriz.",num:true,get:f=>val(f,"media_dom_sem_arb"),fmt:f=>pct(val(f,"media_dom_sem_arb"))},
+    {key:"calc",label:"Sem Calçada",num:true,get:f=>val(f,"media_dom_sem_calcada"),fmt:f=>pct(val(f,"media_dom_sem_calcada"))},
+    {key:"ilu",label:"Sem Ilumin.",num:true,get:f=>val(f,"media_dom_sem_ilu_publica"),fmt:f=>pct(val(f,"media_dom_sem_ilu_publica"))},
+    {key:"bueiro",label:"Sem Bueiro",num:true,get:f=>val(f,"media_dom_sem_bueiro"),fmt:f=>pct(val(f,"media_dom_sem_bueiro"))}
+  ],
+  riscos:[
+    {key:"cod",label:"NUI",get:f=>code(f),fmt:f=>`<b>${esc(code(f))}</b> <small style="color:var(--mute)">${esc(mun(f))}</small>`},
+    {key:"risco",label:"Área Risco",num:true,get:f=>val(f,"pct_exp_arearisco"),fmt:f=>pct(val(f,"pct_exp_arearisco"))},
+    {key:"inund",label:"Inund. Alta",num:true,get:f=>val(f,"pct_exp_inundacao_alta"),fmt:f=>pct(val(f,"pct_exp_inundacao_alta"))},
+    {key:"desl",label:"Desliz. Alta",num:true,get:f=>val(f,"pct_exp_deslizamento_alta"),fmt:f=>pct(val(f,"pct_exp_deslizamento_alta"))},
+    {key:"app",label:"APP (%)",num:true,get:f=>val(f,"pct_exp_app"),fmt:f=>pct(val(f,"pct_exp_app"))},
+    {key:"zeis",label:"ZEIS (%)",num:true,get:f=>val(f,"pct_exp_zeis"),fmt:f=>pct(val(f,"pct_exp_zeis"))},
+    {key:"mangue",label:"Mangue (%)",num:true,get:f=>val(f,"pct_exp_mangue"),fmt:f=>pct(val(f,"pct_exp_mangue"))},
+    {key:"bater",label:"BATER (%)",num:true,get:f=>val(f,"pct_exp_bater"),fmt:f=>pct(val(f,"pct_exp_bater"))}
+  ],
+  socio:[
+    {key:"cod",label:"NUI",get:f=>code(f),fmt:f=>`<b>${esc(code(f))}</b> <small style="color:var(--mute)">${esc(mun(f))}</small>`},
+    {key:"renda",label:"Renda Resp.",num:true,get:f=>val(f,"media_renda_pes_resp"),fmt:f=>brl(val(f,"media_renda_pes_resp"))},
+    {key:"negras",label:"Pop. Negra",num:true,get:f=>val(f,"media_pessoas_negras"),fmt:f=>pct(val(f,"media_pessoas_negras"))},
+    {key:"mulh",label:"Mulheres",num:true,get:f=>val(f,"media_mulheres"),fmt:f=>pct(val(f,"media_mulheres"))},
+    {key:"jov",label:"0 a 14 anos",num:true,get:f=>val(f,"media_0a14"),fmt:f=>pct(val(f,"media_0a14"))},
+    {key:"id60",label:"60+ anos",num:true,get:f=>val(f,"media_pessoas_mais60"),fmt:f=>pct(val(f,"media_pessoas_mais60"))},
+    {key:"analf",label:"Analf. 20–59",num:true,get:f=>val(f,"media_analfa20a59"),fmt:f=>pct(val(f,"media_analfa20a59"))},
+    {key:"dens",label:"Densidade",num:true,get:f=>val(f,"media_densidade_demografica"),fmt:f=>fmt(val(f,"media_densidade_demografica"),1)}
+  ]
+};
+
+function applyFilters(){
+  const q=$("fSearch").value.trim().toLowerCase();
+  const m=$("fMun").value;
+  const g=$("fGrupo").value;
+  const t=$("fTipo").value;
+  const perf=$("fPerfil").value;
+
+  filtF=allF.filter(f=>{
+    if(m&&mun(f)!==m)return false;
+    if(g&&catLabel(f,"V2b")!==g)return false;
+    if(t&&catLabel(f,"V5a")!==t)return false;
+    if(q){
+      const hay=[code(f),nomeNui(f),mun(f),polo(f)].join(" ").toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    if(perf){
+      if(perf==="risco_alto"&&!((val(f,"pct_exp_arearisco")??0)>=25))return false;
+      if(perf==="inund_alta"&&!((val(f,"pct_exp_inundacao_alta")??0)>0))return false;
+      if(perf==="desliz_alta"&&!((val(f,"pct_exp_deslizamento_alta")??0)>0))return false;
+      if(perf==="sem_esgoto"&&!((val(f,"media_dom_sem_esgoto")??0)>=50))return false;
+      if(perf==="zeis"&&!["1","3"].includes(String(props(f).V9??"").trim()))return false;
+      if(perf==="app"&&String(props(f).V11a??"").trim()!=="1")return false;
+    }
+    return true;
+  });
+
+  $("stCount").textContent=`${filtF.length} / ${allF.length}`;
+  const doms=filtF.map(domVal).filter(v=>v!==null);
+  $("stDom").textContent=doms.length?fmt(doms.reduce((s,x)=>s+x,0),0):"—";
+  const mLst=avg(filtF.map(f=>val(f,"lst_amean")));
+  $("stLst").textContent=mLst===null?"—":fmt(mLst,1)+" °C";
+  $("stRisco").textContent=pct(avg(filtF.map(f=>val(f,"pct_exp_arearisco"))));
+
+  if(!selF||!filtF.includes(selF)){
+    selF=filtF[0]||null;
+  }
+  renderTable();
+  if(selF)renderFiche(selF);
+  else $("ficheContent").innerHTML='<p style="color:var(--mute)">Nenhum Núcleo Urbano Informal corresponde aos filtros selecionados.</p>';
+}
+
+function renderTable(){
+  const cols=COL_GROUPS[colGroup];
+  const activeCol=cols.find(c=>c.key===sortKey)||cols[0];
+  const sorted=[...filtF].sort((a,b)=>{
+    const va=activeCol.get(a),vb=activeCol.get(b);
+    if(va==null&&vb==null)return 0;
+    if(va==null)return 1;
+    if(vb==null)return -1;
+    if(activeCol.num)return sortDir==="desc"?vb-va:va-vb;
+    return sortDir==="desc"
+      ?String(vb).localeCompare(String(va),"pt-BR",{numeric:true})
+      :String(va).localeCompare(String(vb),"pt-BR",{numeric:true});
+  });
+
+  $("tblHead").innerHTML="<tr>"+cols.map(c=>{
+    const arrow=c.key===activeCol.key?(sortDir==="desc"?" ↓":" ↑"):"";
+    return `<th class="${c.num?"num":""}" data-k="${c.key}">${esc(c.label)}${arrow}</th>`;
+  }).join("")+"</tr>";
+
+  $("tblHead").querySelectorAll("th").forEach(th=>{
+    th.onclick=()=>{
+      const k=th.dataset.k;
+      if(sortKey===k)sortDir=sortDir==="desc"?"asc":"desc";
+      else{sortKey=k;sortDir=cols.find(x=>x.key===k)?.num?"desc":"asc"}
+      renderTable();
+    };
+  });
+
+  $("tblBody").innerHTML=sorted.map(f=>{
+    const isSel=selF===f;
+    return `<tr class="${isSel?"sel":""}" data-c="${esc(code(f))}">`+
+      cols.map(c=>`<td class="${c.num?"num":""}">${c.fmt(f)}</td>`).join("")+
+      `</tr>`;
+  }).join("");
+
+  $("tblBody").querySelectorAll("tr").forEach(tr=>{
+    tr.onclick=()=>{
+      const hit=allF.find(f=>code(f)===tr.dataset.c);
+      if(hit){
+        selF=hit;
+        renderTable();
+        renderFiche(hit);
+      }
+    };
+  });
+}
+
+function renderFiche(f){
+  const p=props(f);
+  const g=grpNum(f);
+  const K=pre=>Object.keys(p).filter(k=>k.startsWith(pre)&&p[k]!=null&&p[k]!=="");
+
+  const detailVal=(k,v)=>{
+    if(k.startsWith("area_"))return fmt(v,1)+" m²";
+    if(k.startsWith("pct_")||k.startsWith("soma_pct_"))return pct(v);
+    if(k.includes("renda"))return brl(v);
+    return fmt(v,2);
+  };
+
+  const extraGroups=[
+    ["Infraestrutura Urbana (Setores Censitários)",["media_dom_sem_agua","media_dom_sem_esgoto","media_dom_sem_lixo","media_dom_sem_arb","media_dom_sem_calcada","media_dom_sem_ilu_publica","media_dom_sem_bueiro","media_perc_bueiro_sim"]],
+    ["Perfil Demográfico e Socioeconômico",["media_0a14","media_mulheres","media_pessoas_negras","media_pessoas_mais60","media_densidade_demografica","media_analfa20a59","media_analfamais60","media_renda_pes_resp"]],
+    ["BATER e Bacias Hidrográficas",["pct_exp_bater","pct_exp_bacia_rio_beberibe","pct_exp_bacia_rio_capibaribe","pct_exp_bacia_rio_jaboatao","pct_exp_bacia_rio_paratibe","pct_exp_bacia_rio_tejipio"]],
+    ["APPs Específicas",K("pct_exp_app_")],
+    ["ZEIS Específicas",K("pct_exp_zeis_")],
+    ["Unidades de Conservação",K("pct_exp_uc_")]
+  ];
+
+  const catRows=CATF.map(([lbl,k])=>{
+    const v=catLabel(f,k);
+    return v!=="—"?`<div class="q-row"><span>${esc(lbl)}</span><b>${esc(v)}</b></div>`:"";
+  }).join("");
+
+  const txtRows=TXTF.map(([lbl,k])=>{
+    const v=p[k];
+    return v!=null&&String(v).trim()!==""?`<div class="q-row"><span>${esc(lbl)}</span><b>${esc(String(v).trim())}</b></div>`:"";
+  }).join("");
+
+  $("ficheContent").innerHTML=`
+    <div class="fiche-head">
+      <div>
+        <span class="badge b-grp-${g}">${esc(catLabel(f,"V2b"))}</span>
+        <h3 style="margin-top:6px">${esc(code(f))}</h3>
+        <div class="fiche-meta">${esc([nomeNui(f),mun(f),polo(f)].filter(x=>x&&x!=="—").join(" · "))}</div>
+      </div>
+    </div>
+
+    <div class="fiche-actions">
+      <a class="btn primary" href="./index.html?nui=${encodeURIComponent(code(f))}" style="text-decoration:none">🗺 Ver no Mapa</a>
+      <button type="button" class="btn" onclick="window.print()">🖨 Imprimir / PDF</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-box"><small>Domicílios (V4a / Est. V19)</small><b>${fmt(p.V4a,0)} / ${fmt(p.V19,0)}</b></div>
+      <div class="kpi-box"><small>Temperatura (LST) · NDVI</small><b>${num(p.lst_amean)===null?"—":fmt(p.lst_amean,1)+" °C"} · ${fmt(p.ndvi_amean,2)}</b></div>
+      <div class="kpi-box"><small>Exposição a Áreas de Risco</small><b>${pct(p.pct_exp_arearisco)}</b><div class="meter"><i style="width:${Math.max(0,Math.min(100,val(f,"pct_exp_arearisco")||0))}%"></i></div></div>
+      <div class="kpi-box"><small>Renda Média Responsável</small><b>${brl(p.media_renda_pes_resp)}</b></div>
+    </div>
+
+    <div class="radar-box">
+      <div class="radar-title"><span>Déficits de Infraestrutura (0–1)</span><span>Proporção sem serviço</span></div>
+      <div style="position:relative;height:195px"><canvas id="ficheRadar"></canvas></div>
+    </div>
+
+    <details class="sec-acc" open>
+      <summary><span>Exposição a Riscos e Áreas Protegidas</span></summary>
+      <div class="risk-strip">
+        ${RISKS.map(r=>`<div class="rk-cell"><small>${esc(r.label)}</small><b>${pct(val(f,r.key))}</b></div>`).join("")}
+      </div>
+    </details>
+
+    <details class="sec-acc" open>
+      <summary><span>Caracterização Cadastral e Urbanística do NUI</span></summary>
+      ${catRows}
+    </details>
+
+    ${extraGroups.map(([title,keys])=>{
+      const valid=keys.filter(k=>p[k]!=null&&p[k]!=="");
+      if(!valid.length)return "";
+      return `<details class="sec-acc">
+        <summary><span>${esc(title)}</span></summary>
+        ${valid.map(k=>`<div class="q-row"><span>${esc(humanize(k))}</span><b>${detailVal(k,p[k])}</b></div>`).join("")}
+      </details>`;
+    }).join("")}
+
+    ${txtRows?`<details class="sec-acc"><summary><span>Fontes, Especificações e Observações</span></summary>${txtRows}</details>`:""}
+  `;
+
+  const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  if(radarChart)radarChart.destroy();
+  const keys=["media_dom_sem_agua","media_dom_sem_esgoto","media_dom_sem_lixo","media_dom_sem_arb","media_dom_sem_calcada","media_dom_sem_ilu_publica","media_dom_sem_bueiro"];
+  radarChart=new Chart($("ficheRadar"),{
+    type:"radar",
+    data:{
+      labels:["Sem Água","Sem Esgoto","Sem Lixo","Sem Arboriz.","Sem Calçada","Sem Ilumin.","Sem Bueiro"],
+      datasets:[{
+        label:code(f),
+        data:keys.map(k=>toProp01(val(f,k))),
+        backgroundColor:"rgba(53,72,230,.18)",
+        borderColor:cv("--ac"),
+        borderWidth:2,
+        pointBackgroundColor:cv("--ac"),
+        pointRadius:3
+      }]
+    },
+    options:{
+      responsive:true,
+      maintainAspectRatio:false,
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:c=>`${c.label}: ${fmt(c.parsed.r,2)}`}}
+      },
+      scales:{
+        r:{
+          min:0,max:1,
+          ticks:{stepSize:0.25,backdropColor:"transparent",color:cv("--mute"),font:{size:9.5},callback:v=>fmt(v,2)},
+          grid:{color:cv("--line")},
+          angleLines:{color:cv("--line")},
+          pointLabels:{color:cv("--ink"),font:{family:"Atkinson Hyperlegible",weight:"700",size:10.5}}
+        }
+      }
+    }
+  });
+}
+
+/* Eventos */
+$("colGroupBtns").onclick=e=>{
+  const b=e.target.closest("button");
+  if(!b)return;
+  colGroup=b.dataset.grp;
+  [...$("colGroupBtns").children].forEach(x=>x.classList.toggle("on",x===b));
+  renderTable();
+};
+$("fSearch").addEventListener("input",applyFilters);
+["fMun","fGrupo","fTipo","fPerfil"].forEach(id=>{
+  $(id).addEventListener("change",applyFilters);
+});
+$("resetBtn").onclick=()=>{
+  $("fSearch").value="";$("fMun").value="";$("fGrupo").value="";$("fTipo").value="";$("fPerfil").value="";
+  applyFilters();
+};
+$("csvBtn").onclick=()=>{
+  if(!filtF.length)return;
+  const keys=[...new Set(filtF.flatMap(f=>Object.keys(props(f))))];
+  const c=v=>v==null?'""':'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=[keys.map(c).join(";"),...filtF.map(f=>keys.map(k=>c(props(f)[k])).join(";"))];
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8;"}));
+  a.download="Explorador_NUI_ConsolidadoV6.csv";a.click();URL.revokeObjectURL(a.href);
+};
+
+async function init(){
+  try{
+    const r=await fetch(GEOJSON_URL,{cache:"no-store"});
+    if(!r.ok)throw new Error("Erro HTTP "+r.status);
+    const g=await r.json();
+    allF=(g.features||[]).filter(f=>f&&f.properties);
+    const AL=[["lst_amean","amean_lst"],["ndvi_amean","amean_ndvi"],["pct_exp_bater","perc_bater"]];
+    ["alta","média","baixa"].forEach(x=>AL.push(["pct_exp_deslizamento_"+x,"pct_exp_mov_massa_"+x],["area_deslizamento_"+x+"_m2","area_mov_massa_"+x+"_m2"]));
+    allF.forEach(f=>{const p=props(f);AL.forEach(([a,b])=>{if(p[a]==null&&p[b]!=null)p[a]=p[b]})});
+
+    const fillSel=(el,vals)=>{
+      el.innerHTML='<option value="">Todos ('+vals.length+')</option>'+vals.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+    };
+    fillSel($("fMun"),[...new Set(allF.map(mun).filter(x=>x&&x!=="—"))].sort((a,b)=>a.localeCompare(b,"pt-BR")));
+    fillSel($("fGrupo"),[...new Set(allF.map(f=>catLabel(f,"V2b")).filter(x=>x&&x!=="—"))].sort((a,b)=>a.localeCompare(b,"pt-BR")));
+    fillSel($("fTipo"),[...new Set(allF.map(f=>catLabel(f,"V5a")).filter(x=>x&&x!=="—"))].sort((a,b)=>a.localeCompare(b,"pt-BR")));
+
+    const urlNui=new URLSearchParams(location.search).get("nui");
+    if(urlNui){
+      const hit=allF.find(f=>code(f)===String(urlNui)||nomeNui(f).toLowerCase()===String(urlNui).toLowerCase());
+      if(hit)selF=hit;
+    }
+    applyFilters();
+  }catch(e){
+    $("errToast").classList.remove("hidden");
+    $("errToast").innerHTML=`<b>Erro ao carregar ${esc(GEOJSON_URL)}:</b> ${esc(e.message)}. Abra por um servidor local na mesma pasta do GeoJSON.`;
+  }
+}
+init();
+</script>
+</body>
+</html>
