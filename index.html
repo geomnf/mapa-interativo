@@ -555,11 +555,19 @@ select option{background:var(--panel);color:var(--ink)}
     <div id="paneCompare" class="an-pane hidden">
       <div class="an-bar">
         <div class="an-ctrl-group">
-          <div class="an-field" style="min-width:260px">
+          <div class="an-field" style="min-width:170px">
+            <label for="cmpMunA">Município A</label>
+            <select id="cmpMunA"></select>
+          </div>
+          <div class="an-field" style="min-width:230px">
             <label for="cmpSelA">NUI A (Referência 1)</label>
             <select id="cmpSelA"></select>
           </div>
-          <div class="an-field" style="min-width:260px">
+          <div class="an-field" style="min-width:170px">
+            <label for="cmpMunB">Município B</label>
+            <select id="cmpMunB"></select>
+          </div>
+          <div class="an-field" style="min-width:230px">
             <label for="cmpSelB">NUI B (Referência 2)</label>
             <select id="cmpSelB"></select>
           </div>
@@ -571,8 +579,8 @@ select option{background:var(--panel);color:var(--ink)}
         <div class="cmp-card pos" id="cmpCardA"></div>
         <div class="cmp-radar-card">
           <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px">
-            <h3 style="font-size:15px;font-weight:800">Déficits de Infraestrutura (%)</h3>
-            <span style="font-size:11.5px;color:var(--mute)">Domicílios sem serviço</span>
+            <h3 style="font-size:15px;font-weight:800">Déficits de Infraestrutura (0–1)</h3>
+            <span style="font-size:11.5px;color:var(--mute)">Proporção de domicílios sem serviço</span>
           </div>
           <div class="cmp-radar-wrap">
             <canvas id="cmpRadarChart"></canvas>
@@ -1431,38 +1439,60 @@ function drawNuiScatter(){
   });
 }
 
-function populateCompareOptions(){
-  if(!allF.length)return;
-  const sorted=[...allF].sort((a,b)=>String(code(a)).localeCompare(String(code(b)),"pt-BR",{numeric:true}));
-  if(!cmpCodeA||!sorted.some(f=>String(code(f))===String(cmpCodeA))){
-    cmpCodeA=String(code(sel||sorted[0]));
-  }
-  if(!cmpCodeB||!sorted.some(f=>String(code(f))===String(cmpCodeB))){
-    const alt=sorted.find(f=>String(code(f))!==cmpCodeA)||sorted[0];
-    cmpCodeB=String(code(alt));
-  }
-  const opts=sorted.map(f=>{
+function fillCmpNuiSelect(selEl,munVal,keepCode){
+  const sorted=[...allF]
+    .filter(f=>!munVal||String(props(f).V2a??"").trim()===munVal)
+    .sort((a,b)=>String(code(a)).localeCompare(String(code(b)),"pt-BR",{numeric:true}));
+  selEl.innerHTML=sorted.map(f=>{
     const c=String(code(f)),p=props(f);
-    const lbl=`${c}${p.V3a?" · "+p.V3a:""} (${p.V2a||"—"})`;
+    const lbl=`${c}${p.V3a?" · "+p.V3a:""}${munVal?"":" ("+(p.V2a||"—")+")"}`;
     return `<option value="${esc(c)}">${esc(lbl)}</option>`;
   }).join("");
-  $("cmpSelA").innerHTML=opts;
-  $("cmpSelB").innerHTML=opts;
-  $("cmpSelA").value=cmpCodeA;
-  $("cmpSelB").value=cmpCodeB;
+  if(keepCode&&sorted.some(f=>String(code(f))===String(keepCode))){
+    selEl.value=String(keepCode);
+  }else if(sorted.length){
+    selEl.value=String(code(sorted[0]));
+  }
+  return selEl.value;
+}
+
+function populateCompareOptions(){
+  if(!allF.length)return;
+  const muns=[...new Set(allF.map(f=>String(props(f).V2a??"").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  const munOpts='<option value="">Todos os municípios</option>'+muns.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("");
+  const curMunA=$("cmpMunA").value||"";
+  const curMunB=$("cmpMunB").value||"";
+  $("cmpMunA").innerHTML=munOpts;
+  $("cmpMunB").innerHTML=munOpts;
+  $("cmpMunA").value=muns.includes(curMunA)?curMunA:"";
+  $("cmpMunB").value=muns.includes(curMunB)?curMunB:"";
+
+  if(!cmpCodeA||!allF.some(f=>String(code(f))===String(cmpCodeA))){
+    cmpCodeA=String(code(sel||allF[0]));
+  }
+  if(!cmpCodeB||!allF.some(f=>String(code(f))===String(cmpCodeB))){
+    const alt=allF.find(f=>String(code(f))!==cmpCodeA)||allF[0];
+    cmpCodeB=String(code(alt));
+  }
+  cmpCodeA=fillCmpNuiSelect($("cmpSelA"),$("cmpMunA").value,cmpCodeA);
+  cmpCodeB=fillCmpNuiSelect($("cmpSelB"),$("cmpMunB").value,cmpCodeB);
 }
 
 function renderCompareSideCard(el,f,slot){
   const p=props(f);
   const L=k=>catOf(f,{cat:k,dict:D[k]})||"—";
+  const toProp=v=>{
+    if(v===null)return null;
+    return v>1?v/100:v;
+  };
   const bars=[
-    {label:"Sem abastecimento de água",val:val(f,"media_dom_sem_agua")},
-    {label:"Sem esgotamento sanitário",val:val(f,"media_dom_sem_esgoto")},
-    {label:"Sem coleta de lixo",val:val(f,"media_dom_sem_lixo")},
-    {label:"Sem arborização",val:val(f,"media_dom_sem_arb")},
-    {label:"Sem calçada",val:val(f,"media_dom_sem_calcada")},
-    {label:"Sem iluminação pública",val:val(f,"media_dom_sem_ilu_publica")},
-    {label:"Sem bueiro",val:val(f,"media_dom_sem_bueiro")}
+    {label:"Sem abastecimento de água",val:toProp(val(f,"media_dom_sem_agua"))},
+    {label:"Sem esgotamento sanitário",val:toProp(val(f,"media_dom_sem_esgoto"))},
+    {label:"Sem coleta de lixo",val:toProp(val(f,"media_dom_sem_lixo"))},
+    {label:"Sem arborização",val:toProp(val(f,"media_dom_sem_arb"))},
+    {label:"Sem calçada",val:toProp(val(f,"media_dom_sem_calcada"))},
+    {label:"Sem iluminação pública",val:toProp(val(f,"media_dom_sem_ilu_publica"))},
+    {label:"Sem bueiro",val:toProp(val(f,"media_dom_sem_bueiro"))}
   ];
   const fillCls=slot==="A"?"cmp-fill-a":"cmp-fill-b";
   el.innerHTML=`
@@ -1479,9 +1509,9 @@ function renderCompareSideCard(el,f,slot){
     </div>
     <div class="cmp-bars">
       ${bars.map(pl=>{
-        const w=pl.val===null?0:Math.max(0,Math.min(100,pl.val));
+        const w=pl.val===null?0:Math.max(0,Math.min(100,pl.val*100));
         return `<div class="cmp-brow">
-          <div class="cmp-brow-top"><span>${esc(pl.label)}</span><b>${esc(pct(pl.val))}</b></div>
+          <div class="cmp-brow-top"><span>${esc(pl.label)}</span><b>${esc(fmt(pl.val,2))}</b></div>
           <div class="cmp-track"><div class="${fillCls}" style="width:${w}%"></div></div>
         </div>`;
       }).join("")}
@@ -1503,7 +1533,11 @@ function drawCompareView(){
     const cv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
     const gridCol=cv("--line"),txtCol=cv("--ink");
     const keys=["media_dom_sem_agua","media_dom_sem_esgoto","media_dom_sem_lixo","media_dom_sem_arb","media_dom_sem_calcada","media_dom_sem_ilu_publica","media_dom_sem_bueiro"];
-    const valsOf=f=>keys.map(k=>val(f,k)??0);
+    const valsOf=f=>keys.map(k=>{
+      const v=val(f,k);
+      if(v===null)return 0;
+      return v>1?v/100:v;
+    });
     cmpRadarChart=new Chart(radarCanvas,{
       type:"radar",
       data:{
@@ -1534,13 +1568,13 @@ function drawCompareView(){
         maintainAspectRatio:false,
         plugins:{
           legend:{position:"bottom",labels:{color:txtCol,font:{family:"Atkinson Hyperlegible",weight:"700",size:12}}},
-          tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${pct(c.parsed.r)}`}}
+          tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.r,2)}`}}
         },
         scales:{
           r:{
             min:0,
-            max:100,
-            ticks:{stepSize:25,backdropColor:"transparent",color:cv("--mute"),font:{size:10}},
+            max:1,
+            ticks:{stepSize:0.25,backdropColor:"transparent",color:cv("--mute"),font:{size:10},callback:v=>fmt(v,2)},
             grid:{color:gridCol},
             angleLines:{color:gridCol},
             pointLabels:{color:txtCol,font:{family:"Atkinson Hyperlegible",weight:"700",size:11}}
@@ -1571,17 +1605,30 @@ $("tabScatter").onclick=()=>switchAnalyticsTab("scatter");
 $("tabCompare").onclick=()=>switchAnalyticsTab("compare");
 $("scXMode").onchange=()=>drawNuiScatter();
 $("scYMode").onchange=()=>drawNuiScatter();
+$("cmpMunA").onchange=()=>{
+  cmpCodeA=fillCmpNuiSelect($("cmpSelA"),$("cmpMunA").value,cmpCodeA);
+  drawCompareView();
+};
+$("cmpMunB").onchange=()=>{
+  cmpCodeB=fillCmpNuiSelect($("cmpSelB"),$("cmpMunB").value,cmpCodeB);
+  drawCompareView();
+};
 $("cmpSelA").onchange=()=>{cmpCodeA=$("cmpSelA").value;drawCompareView()};
 $("cmpSelB").onchange=()=>{cmpCodeB=$("cmpSelB").value;drawCompareView()};
 $("cmpSwapBtn").onclick=()=>{
-  const tmp=cmpCodeA;cmpCodeA=cmpCodeB;cmpCodeB=tmp;
-  $("cmpSelA").value=cmpCodeA;$("cmpSelB").value=cmpCodeB;
+  const tmpMun=$("cmpMunA").value;
+  $("cmpMunA").value=$("cmpMunB").value;
+  $("cmpMunB").value=tmpMun;
+  const tmpCode=cmpCodeA;cmpCodeA=cmpCodeB;cmpCodeB=tmpCode;
+  cmpCodeA=fillCmpNuiSelect($("cmpSelA"),$("cmpMunA").value,cmpCodeA);
+  cmpCodeB=fillCmpNuiSelect($("cmpSelB"),$("cmpMunB").value,cmpCodeB);
   drawCompareView();
 };
 $("sendCmpBtn").onclick=()=>{
   if(!sel)return;
-  populateCompareOptions();
+  $("cmpMunA").value=String(props(sel).V2a??"").trim();
   cmpCodeA=String(code(sel));
+  populateCompareOptions();
   openAnalyticsModal("compare");
 };
 
