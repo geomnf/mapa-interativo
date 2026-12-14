@@ -5,9 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#eef1f6" id="metaTheme">
 <title>Explorador de Dados — Base Completa de Núcleos Urbanos Informais (NUI)</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <style>
 :root{
@@ -21,11 +18,11 @@
   --onac:#0b1022; --tipbg:#121a33; --shadow:0 12px 32px rgba(0,0,0,.48); --scroll:#313e66;
 }
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:13.5px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:13.5px/1.5 Arial,Helvetica,sans-serif}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:inherit}
-h1,h2,h3,h4{font-family:Syne,"Atkinson Hyperlegible",sans-serif;margin:0}
+h1,h2,h3,h4{font-family:Arial,Helvetica,sans-serif;margin:0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
 
 /* Header */
@@ -33,7 +30,7 @@ h1,h2,h3,h4{font-family:Syne,"Atkinson Hyperlegible",sans-serif;margin:0}
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .logo{width:38px;height:38px;flex:none}
 .eyebrow{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--ac)}
-.brand h1{font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.brand h1{font-size:16px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
 .nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .navb{padding:7px 12px;border-radius:10px;font-weight:700;font-size:12px;text-decoration:none;transition:.16s;display:inline-flex;align-items:center;gap:6px;color:var(--soft)}
 .navb:hover{background:var(--raise);color:var(--ink)}
@@ -42,12 +39,12 @@ h1,h2,h3,h4{font-family:Syne,"Atkinson Hyperlegible",sans-serif;margin:0}
 /* Layout principal */
 .wrap{max-width:1460px;margin:0 auto;padding:22px 24px 56px;display:grid;gap:18px}
 .hero{padding:22px 26px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
-.hero h2{font-size:24px;font-weight:800;letter-spacing:-.025em;margin-top:3px}
+.hero h2{font-size:24px;font-weight:700;letter-spacing:-.025em;margin-top:3px}
 .hero p{margin:6px 0 0;color:var(--soft);max-width:780px}
 .hero-stats{display:flex;gap:10px;flex-wrap:wrap}
 .stat-pill{padding:10px 14px;border-radius:13px;background:var(--raise);border:1px solid var(--line);min-width:125px}
 .stat-pill small{display:block;font-size:10.5px;color:var(--mute)}
-.stat-pill b{display:block;font:800 18px/1.2 Syne,"Atkinson Hyperlegible",sans-serif;margin-top:2px}
+.stat-pill b{display:block;font:700 18px/1.2 Arial,Helvetica,sans-serif;margin-top:2px}
 
 /* Barra de filtros */
 .filters{padding:16px 20px;display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1.2fr auto;gap:10px;align-items:end}
@@ -65,7 +62,7 @@ select option{background:var(--tipbg);color:var(--ink)}
 .workspace{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:stretch}
 .panel-card{padding:18px 20px;overflow:hidden;display:flex;flex-direction:column;height:100%;min-height:0}
 .panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;flex:0 0 auto}
-.panel-head h3{font-size:17px;font-weight:800}
+.panel-head h3{font-size:17px;font-weight:700}
 .panel-sub{font-size:12px;color:var(--mute)}
 
 /* Tabela completa */
@@ -97,13 +94,13 @@ tbody td{padding:9px 11px;white-space:nowrap}
 .fiche-sticky{position:sticky;top:82px;max-height:calc(100vh - 102px);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
 #ficheContent{flex:1 1 auto;min-height:0}
 .fiche-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.fiche-head h3{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.fiche-head h3{font-size:21px;font-weight:700;letter-spacing:-.02em}
 .fiche-meta{font-size:12px;color:var(--mute);margin-top:3px}
 .fiche-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px}
 .kpi-box{padding:10px 12px;border-radius:12px;background:var(--raise);border:1px solid var(--line)}
 .kpi-box small{display:block;font-size:10.5px;color:var(--mute)}
-.kpi-box b{display:block;font:800 15.5px/1.25 Syne,"Atkinson Hyperlegible",sans-serif;margin-top:2px}
+.kpi-box b{display:block;font:700 15.5px/1.25 Arial,Helvetica,sans-serif;margin-top:2px}
 .meter{height:5px;border-radius:99px;background:var(--panel);overflow:hidden;margin-top:6px}
 .meter i{display:block;height:100%;background:var(--ac)}
 .radar-box{margin-top:12px;padding:12px;border-radius:13px;background:var(--raise);border:1px solid var(--line);height:245px;position:relative}
@@ -614,10 +611,10 @@ function renderFiche(f){
       scales:{
         r:{
           min:0,max:1,
-          ticks:{stepSize:0.25,backdropColor:"transparent",color:cv("--mute"),font:{size:9.5},callback:v=>fmt(v,2)},
+          ticks:{stepSize:0.25,backdropColor:"transparent",color:cv("--mute"),font:{family:"Arial, Helvetica, sans-serif",size:9.5},callback:v=>fmt(v,2)},
           grid:{color:cv("--line")},
           angleLines:{color:cv("--line")},
-          pointLabels:{color:cv("--ink"),font:{family:"Atkinson Hyperlegible",weight:"700",size:10.5}}
+          pointLabels:{color:cv("--ink"),font:{family:"Arial, Helvetica, sans-serif",weight:"700",size:10.5}}
         }
       }
     }
@@ -682,3 +679,4 @@ init();
 </script>
 </body>
 </html>
+```[cite: 6]
